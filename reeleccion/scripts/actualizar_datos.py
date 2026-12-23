@@ -6,6 +6,8 @@ Actualiza los datos de la página de probabilidad de reelección:
         gd35           precio del Global 2035 en dólares MEP (data912)
         riesgo_pais    en puntos básicos (ArgentinaDatos)
         merval_usd     Merval en dólares CCL, estimado con una canasta de acciones (ver abajo)
+    data/bonos.csv     precio de los Globales y Bonares en dólares MEP (data912)
+    data/acciones.csv  precio en pesos de las acciones de la canasta, y el dólar CCL
     data/bonares.csv   precio del AO27 y el AO28 en dólares MEP (data912). No hay histórico
                        gratuito, así que se guarda el dato de cada día.
 
@@ -37,6 +39,7 @@ TOKEN = "11338723887509687624242640885035053861765337595092978113163058544934832
 PESOS = {"GGAL": 17, "YPFD": 17, "PAMP": 13, "BMA": 10, "TGSU2": 8, "CEPU": 7, "TXAR": 4,
          "ALUA": 4, "BBAR": 4, "SUPV": 4, "TRAN": 3, "EDN": 3, "TECO2": 3, "TGNO4": 3, "LOMA": 2,
          "COME": 2, "CRES": 2, "IRSA": 2, "BYMA": 2, "METR": 1, "VALO": 1}
+BONOS = ["GD29", "GD30", "GD35", "GD38", "GD41", "GD46", "AL29", "AL30", "AL35", "AE38", "AL41"]
 # Fecha base de la canasta y nivel en pesos que mejor ajusta a los 23 cierres del índice
 BASE, NIVEL = "2026-09-11", 3_118_267
 
@@ -60,12 +63,9 @@ def historico(tipo: str, ticker: str) -> pd.Series:
     return s
 
 
-def merval_usd() -> pd.Series:
-    precios = pd.DataFrame({t: historico("stocks", t) for t in PESOS}).sort_index().ffill()
+def merval_usd(precios: pd.DataFrame, ccl: pd.Series) -> pd.Series:
     pesos = pd.Series(PESOS) / sum(PESOS.values())
     indice = (precios / precios.loc[BASE]).mul(pesos).sum(axis=1, min_count=len(PESOS)) * NIVEL
-    ccl = pd.Series({f["fecha"]: (f["compra"] + f["venta"]) / 2
-                     for f in traer(f"{ARG_DATOS}/cotizaciones/dolares/contadoconliqui")})
     return indice / en_fechas(ccl, indice.index)
 
 
@@ -86,20 +86,29 @@ def en_fechas(s: pd.Series, fechas: pd.Index) -> pd.Series:
 
 
 def actualizar_diario() -> None:
-    gd35 = historico("bonds", "GD35D")
+    bonos = pd.DataFrame({t: historico("bonds", t + "D") for t in BONOS}).sort_index()
+    gd35 = bonos["GD35"].dropna()
     gd35 = gd35[gd35.index >= DESDE]
+    precios = pd.DataFrame({t: historico("stocks", t) for t in PESOS}).sort_index().ffill()
+    ccl = pd.Series({f["fecha"]: (f["compra"] + f["venta"]) / 2
+                     for f in traer(f"{ARG_DATOS}/cotizaciones/dolares/contadoconliqui")})
     riesgo = pd.Series({f["fecha"]: f["valor"] for f in traer(f"{ARG_DATOS}/finanzas/indices/riesgo-pais")})
     df = pd.DataFrame({
         "polymarket": en_fechas(polymarket(), gd35.index).round(4),
         "gd35": gd35.round(2),
         "riesgo_pais": en_fechas(riesgo, gd35.index),
-        "merval_usd": en_fechas(merval_usd(), gd35.index).round(1),
+        "merval_usd": en_fechas(merval_usd(precios, ccl), gd35.index).round(1),
     }).dropna()
     df["riesgo_pais"] = df["riesgo_pais"].astype(int)
     ruta = DATA / "diario.csv"
     if ruta.exists() and len(df) < len(pd.read_csv(ruta)) - 5:
         raise RuntimeError(f"Llegaron sólo {len(df)} días, menos que los ya guardados.")
     df.to_csv(ruta, index_label="fecha")
+    # mismas fechas que diario.csv, para que la página pueda cruzarlos
+    bonos.ffill().loc[df.index].round(2).to_csv(DATA / "bonos.csv", index_label="fecha")
+    acciones = precios.reindex(df.index, method="ffill").round(3)
+    acciones.insert(0, "ccl", en_fechas(ccl, df.index).round(2))
+    acciones.to_csv(DATA / "acciones.csv", index_label="fecha")
     print(f"diario.csv: {len(df)} días. Último: {df.index[-1]} {df.iloc[-1].to_dict()}")
 
 

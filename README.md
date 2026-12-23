@@ -27,4 +27,6 @@ La página principal es un único `index.html` estático, en español e inglés,
 - `scripts/actualizar_datos.py`: baja los precios a `data/`. Lo corre `.github/workflows/actualizar_reeleccion.yml` después de cada rueda (17:17 y 22:17) y a la mañana siguiente (8:17), hora argentina.
 - `data/bonares.csv`: precios del AO27 y el AO28. No hay histórico gratuito, así que se acumula día a día y no se puede rehacer.
 - `data/bonos.csv` y `data/acciones.csv`: precios para la tabla que calcula cuánto debería valer cada uno para cerrar la brecha con Polymarket.
+- `data/filtros.csv`: piso de octubre de 2023 y volumen de cada acción, para los semáforos. Se actualiza solo.
+- `data/sensibilidad.csv`: reacción de cada acción a las elecciones de 2025. Es fijo; lo genera `scripts/sensibilidad.py`.
 - El Merval se estima con una canasta de acciones de pesos fijos. Conviene compararlo cada tanto con el índice.

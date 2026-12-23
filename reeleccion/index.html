@@ -189,6 +189,7 @@ tr.debil td{color:var(--ink3)}tr.debil .pos,tr.debil .neg{color:inherit}
   <div><h3 data-i18n="tA"></h3><p data-i18n="tAp"></p><div id="fil"><p data-i18n="tFp"></p>
     <div class="clave"><span><i class="sem s2"></i><span data-i18n="f2"></span></span><span><i class="sem s1"></i><span data-i18n="f1"></span></span><span><i class="sem s0"></i><span data-i18n="f0"></span></span></div>
     <label class="chk solo"><input type="checkbox" id="solo"> <span data-i18n="solo"></span></label></div><div class="tab"><table id="ta"></table></div></div>
+  <div><h3 data-i18n="tU"></h3><p data-i18n="tUp"></p><div class="tab"><table id="tu"></table></div></div>
 </section>
 
 <div class="notes">
@@ -230,13 +231,16 @@ const I18N={
     tBp:"Lo que valdría cada bono si el mercado le diera a la reelección la probabilidad de Polymarket, con los supuestos de riesgo país de arriba. Los Bonares (AL y AE) casi siempre parecen baratos por ser ley argentina. Por eso importa la última columna: cuánto cambió ese descuento, medido contra el GD35, respecto de su promedio desde mayo. En los que vencen en 2029 y 2030 la cuenta es menos confiable, porque una reestructuración los golpearía más que lo que muestra el riesgo país.",
     tAp:"Es una estimación más débil que la de los bonos. Se calcula cuánto valdría el Merval con la probabilidad de Polymarket y qué precio le toca a cada acción según su relación con el índice en las últimas 120 ruedas. En gris, las acciones que casi no siguen al Merval. Un delta alto también puede deberse a problemas propios de la empresa.",
     cB:["Bono","Precio, US$","Cierra la brecha","Delta","Contra lo habitual"],cA:["Acción","Precio, $","Cierra la brecha","Delta","Sigue al Merval"],
-    cF:["Reacción electoral","Si gana","Si pierde","Gana por cada 1 que pierde","Opera por día"],
+    cF:["Reacción electoral","Si gana","Si pierde","Gana por cada 1 que pierde","Opera por día"],cR:"Rentabilidad",
+    tU:"Fundamentos",
+    tUp:"Ayudan a ver si el atraso de una acción tiene motivo. <b>Precio / valor libro:</b> por debajo de 1, la empresa vale en bolsa menos que su patrimonio. <b>Rentabilidad:</b> ganancia sobre patrimonio, sin el efecto de la inflación. En los bancos es la de enero a septiembre, anualizada, y se carga a mano con cada balance. En el resto es la de los últimos 12 meses y es aproximada. <b>Mora:</b> parte de los préstamos en situación irregular. Los demás datos salen de Yahoo Finance, que no es una fuente oficial. El valor libro de los bancos puede estar un trimestre atrasado.",
+    cU:["Acción","Balance","Precio / valor libro","Rentabilidad","Último trimestre","Mora","EV / EBITDA","Deuda neta / patrimonio"],
     tFp:"<b>Reacción electoral:</b> cuánto se movió en promedio tras las dos elecciones de 2025, sin contar lo que explican Brasil y los emergentes. Son sólo dos ruedas. <b>Ganancia contra pérdida:</b> si gana, el precio que le toca con el Merval supuesto arriba. Si pierde, su precio promedio de octubre de 2023 en dólares, que puede ser un piso muy bajo o muy alto para empresas que cambiaron mucho desde entonces. <b>Liquidez:</b> promedio de 20 ruedas en la bolsa local.",
-    f2:"Pasa: 25% o más · gana al menos 1,5 veces lo que exige la probabilidad de Polymarket · US$ 1 millón o más por día",f1:"Intermedio",f0:"No pasa: menos de 15% · gana menos de lo que exige · menos de US$ 300 mil",
+    f2:"Pasa: 25% o más · gana al menos 1,5 veces lo que exige la probabilidad de Polymarket · US$ 1 millón o más por día · rentabilidad de 10% o más",f1:"Intermedio",f0:"No pasa: menos de 15% · gana menos de lo que exige · menos de US$ 300 mil · rentabilidad menor a 5%",
     solo:"Ocultar las que no pasan algún filtro o no tienen datos",sinCaida:"no cae",nadie:"Ninguna acción pasa los filtros con estos supuestos.",mm:" M",sem:["no pasa","intermedio","pasa"],
     n1T:"Cómo leerlo",n1:`No es un pronóstico. Bonos y Merval sólo dan una probabilidad si se supone cuánto valdrían en cada resultado, y otros supuestos dan otro número. Además incluyen una prima por riesgo y se mueven por factores ajenos a la elección, como las tasas de EE. UU. o Brasil. Por eso los tres indicadores no se promedian.`,
     n2T:"De dónde salen los datos",n2:`<a href="https://polymarket.com/event/argentina-presidential-election-winner">Polymarket</a>, incluido un eventual balotaje. Bonos y acciones: <a href="https://data912.com">data912</a>. Riesgo país y dólar CCL: <a href="https://argentinadatos.com">ArgentinaDatos</a>. Los escenarios iniciales son los que <a href="https://www.cronista.com/finanzas-mercados/apuesta-millonaria-de-wall-street-por-la-reeleccion-de-milei-estas-acciones-podrian-ganar-hasta-83/">usó Citi en diciembre de 2026</a>.`,
-    n3T:"Sobre el Merval",n3:`Se estima con una canasta de 21 acciones y pesos fijos aproximados, dividida por el dólar CCL. Contra 23 cierres del índice de septiembre y octubre de 2026, la diferencia máxima fue de 0,7%. Datos: <a href="data/diario.csv">diario.csv</a> · <a href="data/bonares.csv">bonares.csv</a> · <a href="data/bonos.csv">bonos.csv</a> · <a href="data/acciones.csv">acciones.csv</a> · <a href="data/filtros.csv">filtros.csv</a> · <a href="data/sensibilidad.csv">sensibilidad.csv</a>.`,
+    n3T:"Sobre el Merval",n3:`Se estima con una canasta de 21 acciones y pesos fijos aproximados, dividida por el dólar CCL. Contra 23 cierres del índice de septiembre y octubre de 2026, la diferencia máxima fue de 0,7%. Datos: <a href="data/diario.csv">diario.csv</a> · <a href="data/bonares.csv">bonares.csv</a> · <a href="data/bonos.csv">bonos.csv</a> · <a href="data/acciones.csv">acciones.csv</a> · <a href="data/filtros.csv">filtros.csv</a> · <a href="data/sensibilidad.csv">sensibilidad.csv</a> · <a href="data/fundamentales.csv">fundamentales.csv</a> · <a href="data/bancos.csv">bancos.csv</a>.`,
     contact:"Consultas o feedback:",mes:["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],loc:"es-AR",langBtn:"EN",langAria:"Switch to English"},
   en:{title:"Milei's re-election: what markets are pricing in",ultimo:"Last close",periodo:"Period",todo:"All",m3:"3 months",m1:"1 month",
     chartAria:"Probability of re-election according to Polymarket, bonds and the Merval",
@@ -258,16 +262,19 @@ const I18N={
     tBp:"What each bond would be worth if the market gave re-election Polymarket's probability, under the country risk assumptions above. Bonares (AL and AE) almost always look cheap because they are under Argentine law. That is why the last column matters: how much that discount, measured against GD35, has moved from its average since May. For the ones maturing in 2029 and 2030 the math is less reliable, because a restructuring would hit them harder than country risk shows.",
     tAp:"This is a weaker estimate than the one for bonds. It takes what the Merval would be worth at Polymarket's probability, and the price each stock would have given its relationship with the index over the last 120 sessions. In gray, stocks that barely follow the Merval. A large delta can also reflect problems of the company itself.",
     cB:["Bond","Price, US$","Closes the gap","Delta","Versus its usual"],cA:["Stock","Price, ARS","Closes the gap","Delta","Follows the Merval"],
-    cF:["Election reaction","If he wins","If he loses","Gain per 1 lost","Trades per day"],
+    cF:["Election reaction","If he wins","If he loses","Gain per 1 lost","Trades per day"],cR:"Profitability",
+    tU:"Fundamentals",
+    tUp:"They help tell whether a stock is lagging for a reason. <b>Price / book:</b> below 1, the market values the company at less than its equity. <b>Profitability:</b> return on equity, net of inflation. For banks it is January to September, annualized, and entered by hand with each report. For the rest it covers the last 12 months and is approximate. <b>Bad loans:</b> share of non-performing loans. The other figures come from Yahoo Finance, which is not an official source. Book value for banks can be one quarter behind.",
+    cU:["Stock","Report","Price / book","Profitability","Last quarter","Bad loans","EV / EBITDA","Net debt / equity"],
     tFp:"<b>Election reaction:</b> average move after the two 2025 elections, net of what Brazil and emerging markets explain. That is only two sessions. <b>Gain versus loss:</b> if he wins, the price implied by the Merval assumed above. If he loses, its average October 2023 price in dollars, which can be too low or too high a floor for companies that have changed a lot since. <b>Liquidity:</b> 20-session average on the local exchange.",
-    f2:"Passes: 25% or more · gains at least 1.5 times what Polymarket's probability requires · US$ 1 million or more per day",f1:"In between",f0:"Fails: below 15% · gains less than required · below US$ 300,000",
+    f2:"Passes: 25% or more · gains at least 1.5 times what Polymarket's probability requires · US$ 1 million or more per day · profitability of 10% or more",f1:"In between",f0:"Fails: below 15% · gains less than required · below US$ 300,000 · profitability below 5%",
     solo:"Hide stocks that fail a filter or have no data",sinCaida:"no drop",nadie:"No stock passes the filters under these assumptions.",mm:"M",sem:["fails","in between","passes"],
     n1T:"How to read it",n1:`This is not a forecast. Bonds and the Merval only give a probability once you assume what they would be worth under each outcome, and other assumptions give another number. They also carry a risk premium and move for reasons unrelated to the election, such as US rates or Brazil. That is why the three indicators are not averaged.`,
     n2T:"Where the data comes from",n2:`<a href="https://polymarket.com/event/argentina-presidential-election-winner">Polymarket</a>, including a possible runoff. Bonds and stocks: <a href="https://data912.com">data912</a>. Country risk and the CCL dollar: <a href="https://argentinadatos.com">ArgentinaDatos</a>. The initial scenarios are the ones <a href="https://www.cronista.com/finanzas-mercados/apuesta-millonaria-de-wall-street-por-la-reeleccion-de-milei-estas-acciones-podrian-ganar-hasta-83/">Citi used in December 2026</a>.`,
-    n3T:"About the Merval",n3:`Estimated with a basket of 21 stocks and approximate fixed weights, divided by the CCL dollar. Against 23 index closes from September and October 2026, the largest difference was 0.7%. Data: <a href="data/diario.csv">diario.csv</a> · <a href="data/bonares.csv">bonares.csv</a> · <a href="data/bonos.csv">bonos.csv</a> · <a href="data/acciones.csv">acciones.csv</a> · <a href="data/filtros.csv">filtros.csv</a> · <a href="data/sensibilidad.csv">sensibilidad.csv</a>.`,
+    n3T:"About the Merval",n3:`Estimated with a basket of 21 stocks and approximate fixed weights, divided by the CCL dollar. Against 23 index closes from September and October 2026, the largest difference was 0.7%. Data: <a href="data/diario.csv">diario.csv</a> · <a href="data/bonares.csv">bonares.csv</a> · <a href="data/bonos.csv">bonos.csv</a> · <a href="data/acciones.csv">acciones.csv</a> · <a href="data/filtros.csv">filtros.csv</a> · <a href="data/sensibilidad.csv">sensibilidad.csv</a> · <a href="data/fundamentales.csv">fundamentales.csv</a> · <a href="data/bancos.csv">bancos.csv</a>.`,
     contact:"Questions or feedback:",mes:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],loc:"en-US",langBtn:"ES",langAria:"Cambiar a español"}
 };
-let LANG="es",T=I18N.es,datos=[],bonares=[],bonos=null,acciones=null,filtros=null,vivo=null;
+let LANG="es",T=I18N.es,datos=[],bonares=[],bonos=null,acciones=null,filtros=null,fund=null,vivo=null;
 const $=id=>document.getElementById(id);
 const nf=(v,d=0)=>v.toLocaleString(T.loc,{minimumFractionDigits:d,maximumFractionDigits:d});
 const pc=v=>nf(v*100)+"%";
@@ -344,7 +351,8 @@ function tablaAcciones(){
     if(filtros){const x=filtros.get(t)||{},pu=p/ccl,niv=(v,a,b)=>v>=b?2:v>=a?1:0,exige=(1-u[1])/u[1];
       r.re=x.re;r.vol=x.vol;r.g=Math.exp(my+cv/vx*(Math.log(S.mg)-mx))/pu-1;r.l=x.piso?x.piso/pu-1:null;
       r.ra=r.l!=null&&r.l<0?Math.max(0,r.g)/-r.l:null;
-      r.s=[r.re==null?null:niv(Math.round(r.re),15,25),r.ra==null?null:niv(r.ra/exige,1,1.5),r.vol==null?null:niv(Math.round(r.vol/1e5),3,10)];}
+      r.s=[r.re==null?null:niv(Math.round(r.re),15,25),r.ra==null?null:niv(r.ra/exige,1,1.5),r.vol==null?null:niv(Math.round(r.vol/1e5),3,10)];
+      if(fund){r.roe=fund.get(t)?.roe??null;r.s.push(r.roe==null?null:niv(r.roe,5,10));}}
     return r;}).sort((a,b)=>b.d-a.d);
 }
 
@@ -368,6 +376,13 @@ async function traerFiltros(){
   const n=v=>v&&isFinite(v)?+v:null,[a,b]=await Promise.all([filas("data/filtros.csv"),filas("data/sensibilidad.csv")]);
   const re=new Map(b.map(r=>[r[0],n(r[3])]));
   return new Map(a.map(r=>[r[0],{piso:n(r[1]),vol:n(r[2]),re:re.get(r[0])??null}]));
+}
+async function traerFund(){
+  const filas=async f=>{let t;try{t=await bajar(RAW+f);}catch(e){t=await bajar(f);}return t.trim().split(/\r?\n/).slice(1).map(l=>l.split(","));};
+  const n=v=>v&&isFinite(v)?+v:null,[a,b]=await Promise.all([filas("data/fundamentales.csv"),filas("data/bancos.csv")]);
+  const m=new Map(a.map(r=>[r[0],{bal:r[1],usd:r[2]==="USD",vl:n(r[3]),roe:n(r[4]),ev:n(r[5]),deuda:n(r[6])}]));
+  for(const r of b)if(m.has(r[0]))Object.assign(m.get(r[0]),{balB:r[1],roe:n(r[2]),rt:n(r[3]),mora:n(r[4])});
+  return m;
 }
 async function traerVivo(){
   try{const m=JSON.parse(await bajar(POLY))[0],v=Number(JSON.parse(m.outcomePrices)[0]);if(!m.closed&&v>0&&v<1)return v;}catch(e){}return null;
@@ -402,9 +417,15 @@ function tablas(){
   if(acciones){
     const na=`<span class="sin">–</span>`,luz=k=>k==null?"":`<i class="sem s${k}" role="img" aria-label="${T.sem[k]}"></i>`,pt=v=>(v>0?"+":"")+nf(v*100)+"%";
     const todas=tablaAcciones(),ver=S.solo&&filtros?todas.filter(r=>r.s.every(k=>k>0)):todas;
-    const extra=r=>!filtros?"":`<td>${r.re==null?na:nf(r.re)+"%"+luz(r.s[0])}</td><td>${pt(r.g)}</td><td>${r.l==null?na:r.l<0?pt(r.l):`<span class="sin">${T.sinCaida}</span>`}</td><td>${r.ra==null?na:nf(r.ra,1)+luz(r.s[1])}</td><td>${r.vol==null?na:"US$ "+nf(r.vol/1e6,1)+T.mm+luz(r.s[2])}</td>`;
-    $("ta").innerHTML=cab(filtros?[...T.cA,...T.cF]:T.cA)+`<tbody>${ver.map(r=>`<tr class="${r.r2<.5?"debil":""}"><td>${r.t}</td><td>${nf(r.p,r.p<1000?2:0)}</td><td>${nf(r.j,r.p<1000?2:0)}</td><td>${sg(r.d)}</td><td>${pc(r.r2)}</td>${extra(r)}</tr>`).join("")||`<tr><td colspan="10">${T.nadie}</td></tr>`}</tbody>`;
-  }
+    const extra=r=>!filtros?"":`<td>${r.re==null?na:nf(r.re)+"%"+luz(r.s[0])}</td><td>${pt(r.g)}</td><td>${r.l==null?na:r.l<0?pt(r.l):`<span class="sin">${T.sinCaida}</span>`}</td><td>${r.ra==null?na:nf(r.ra,1)+luz(r.s[1])}</td><td>${r.vol==null?na:"US$ "+nf(r.vol/1e6,1)+T.mm+luz(r.s[2])}</td>`+(fund?`<td>${r.roe==null?na:nf(r.roe,1)+"%"+luz(r.s[3])}</td>`:"");
+    $("ta").innerHTML=cab(filtros?[...T.cA,...T.cF,...(fund?[T.cR]:[])]:T.cA)+`<tbody>${ver.map(r=>`<tr class="${r.r2<.5?"debil":""}"><td>${r.t}</td><td>${nf(r.p,r.p<1000?2:0)}</td><td>${nf(r.j,r.p<1000?2:0)}</td><td>${sg(r.d)}</td><td>${pc(r.r2)}</td>${extra(r)}</tr>`).join("")||`<tr><td colspan="11">${T.nadie}</td></tr>`}</tbody>`;
+    $("tu").closest("div.tab").parentElement.hidden=!fund;
+    if(fund){
+      const ccl=acciones.f.at(-1)[1],mes=b=>T.mes[+b.slice(5)-1]+" "+b.slice(2,4),o=(v,f)=>v==null?na:f(v),u=v=>nf(v,1)+"%";
+      $("tu").innerHTML=cab(T.cU)+`<tbody>${ver.filter(r=>fund.has(r.t)).map(r=>{const x=fund.get(r.t);
+        return`<tr><td>${r.t}</td><td>${mes(x.balB||x.bal)}</td><td>${o(x.vl,v=>nf(r.p/(x.usd?v*ccl:v),2))}</td><td>${o(x.roe,v=>u(v)+luz(v>=10?2:v>=5?1:0))}</td><td>${o(x.rt,u)}</td><td>${o(x.mora,u)}</td><td>${o(x.ev,v=>nf(v,1))}</td><td>${o(x.deuda,v=>nf(v,2))}</td></tr>`;}).join("")}</tbody>`;
+    }
+  }else $("tu").closest("div.tab").parentElement.hidden=true;
 }
 function dibujar(){
   const svg=$("chart");svg.replaceChildren();
@@ -463,7 +484,7 @@ applyLang("es");
   try{[datos,bonares]=await Promise.all([csv("data/diario.csv"),csv("data/bonares.csv").catch(()=>[])]);}
   catch(e){document.querySelector(".main").innerHTML=`<p class="error" data-i18n="error">${T.error}</p>`;return;}
   [bonos,acciones]=await Promise.all([matriz("data/bonos.csv").catch(()=>null),matriz("data/acciones.csv").catch(()=>null)]);
-  filtros=await traerFiltros().catch(()=>null);
+  [filtros,fund]=await Promise.all([traerFiltros().catch(()=>null),traerFund().catch(()=>null)]);
   $("solo").onchange=e=>{S.solo=e.target.checked;tablas();};
   document.querySelectorAll("#rangos button").forEach(b=>b.onclick=()=>{S.meses=+b.dataset.m;dibujar();});
   document.querySelectorAll("#vistas button").forEach(b=>b.onclick=()=>{S.vista=b.dataset.v;dibujar();});

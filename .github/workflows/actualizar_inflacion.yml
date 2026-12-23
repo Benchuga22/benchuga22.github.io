@@ -1,0 +1,46 @@
+name: actualizar-inflacion
+
+# Trae el IPC del INDEC y el dólar mayorista del BCRA -> inflacion-personal/data/.
+# El INDEC publica una vez por mes, entre el 9 y el 20, a las 16 hs. Los días sin dato
+# nuevo no hay cambios y no se commitea nada. También se puede lanzar a mano desde
+# la pestaña Actions ("Run workflow").
+on:
+  schedule:
+    - cron: "47 19 9-20 * *"   # 16:47 hora Argentina
+    - cron: "47 23 9-20 * *"   # 20:47 hora Argentina (reintento)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-inflacion
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias
+        run: pip install pandas requests
+
+      - name: Traer IPC (INDEC) y dólar (BCRA)
+        run: python inflacion-personal/scripts/actualizar_datos.py
+
+      - name: Commitear si hay cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A inflacion-personal/data/
+          if git diff --cached --quiet; then
+            echo "Sin cambios"
+          else
+            git commit -m "data: actualizar IPC $(date -u +%Y-%m-%d)"
+            git push
+          fi

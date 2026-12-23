@@ -29,4 +29,6 @@ La página principal es un único `index.html` estático, en español e inglés,
 - `data/bonos.csv` y `data/acciones.csv`: precios para la tabla que calcula cuánto debería valer cada uno para cerrar la brecha con Polymarket.
 - `data/filtros.csv`: piso de octubre de 2023 y volumen de cada acción, para los semáforos. Se actualiza solo.
 - `data/sensibilidad.csv`: reacción de cada acción a las elecciones de 2025. Es fijo; lo genera `scripts/sensibilidad.py`.
+- `data/fundamentales.csv`: valor libro, rentabilidad, EV/EBITDA y deuda, de Yahoo Finance. Si Yahoo falla, queda lo último guardado y GitHub muestra un aviso, sin marcar error.
+- `data/bancos.csv`: rentabilidad y mora de los bancos. **Se carga a mano** con cada balance trimestral (`roe` es la acumulada del año, anualizada). El próximo es el del cuarto trimestre de 2026.
 - El Merval se estima con una canasta de acciones de pesos fijos. Conviene compararlo cada tanto con el índice.

@@ -10,6 +10,8 @@ Actualiza los datos de la página de probabilidad de reelección:
     data/acciones.csv  precio en pesos de las acciones de la canasta, y el dólar CCL
     data/filtros.csv   por acción: precio promedio de octubre de 2023 en dólares CCL, llevado a las
                        acciones de hoy, y volumen diario promedio de las últimas 20 ruedas en dólares
+    data/fundamentales.csv  por acción: valor libro, rentabilidad de 12 meses, EV/EBITDA y deuda
+                       (Yahoo Finance, que no es una fuente oficial; si falla, queda lo último guardado)
     data/bonares.csv   precio del AO27 y el AO28 en dólares MEP (data912). No hay histórico
                        gratuito, así que se guarda el dato de cada día.
 
@@ -21,6 +23,7 @@ Uso:
     python scripts/actualizar_datos.py
 """
 import sys
+import time
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
@@ -42,6 +45,14 @@ TOKEN = "11338723887509687624242640885035053861765337595092978113163058544934832
 PESOS = {"GGAL": 17, "YPFD": 17, "PAMP": 13, "BMA": 10, "TGSU2": 8, "CEPU": 7, "TXAR": 4,
          "ALUA": 4, "BBAR": 4, "SUPV": 4, "TRAN": 3, "EDN": 3, "TECO2": 3, "TGNO4": 3, "LOMA": 2,
          "COME": 2, "CRES": 2, "IRSA": 2, "BYMA": 2, "METR": 1, "VALO": 1}
+YAHOO = "https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/"
+CAMPOS = ["quarterlyStockholdersEquity", "quarterlyOrdinarySharesNumber", "trailingNetIncome",
+          "quarterlyNetDebt", "trailingEnterprisesValueEBITDARatio"]
+# La rentabilidad y la mora de los bancos se cargan a mano en data/bancos.csv: Yahoo las trae
+# con un trimestre de atraso o no las trae
+BANCOS = {"GGAL", "BMA", "BBAR", "SUPV", "VALO"}
+# El EV/EBITDA no aplica a financieras. El de CRES no coincide con el de su ADR (3,6 contra 5,5)
+SIN_EV = BANCOS | {"BYMA", "CRES"}
 BONOS = ["GD29", "GD30", "GD35", "GD38", "GD41", "GD46", "AL29", "AL30", "AL35", "AE38", "AL41"]
 # Fecha base de la canasta y nivel en pesos que mejor ajusta a los 23 cierres del índice
 BASE, NIVEL = "2026-09-11", 3_118_267
@@ -133,6 +144,50 @@ def actualizar_diario() -> None:
     print(f"diario.csv: {len(df)} días. Último: {df.index[-1]} {df.iloc[-1].to_dict()}")
 
 
+def fundamental(ticker: str, ipc: pd.Series) -> dict:
+    """Último balance de una empresa. El patrimonio en pesos se lleva a moneda del último IPC."""
+    r = traer(f"{YAHOO}{ticker}.BA", type=",".join(CAMPOS), period1=1704067200, period2=int(time.time()))
+    d = {}
+    for x in r["timeseries"]["result"]:
+        campo = x["meta"]["type"][0]
+        puntos = [p for p in x.get(campo, []) if p]
+        if puntos:
+            d[campo] = max(puntos, key=lambda p: p["asOfDate"])
+    valor = lambda c: d[c]["reportedValue"]["raw"]
+    pn, acc = "quarterlyStockholdersEquity", "quarterlyOrdinarySharesNumber"
+    fecha, moneda = d[pn]["asOfDate"], d[pn]["currencyCode"]
+    ajuste = ipc.iloc[-1] / ipc[int(fecha[:7].replace("-", ""))] if moneda == "ARS" else 1
+    fila = {"balance": fecha[:7], "moneda": moneda, "valor_libro": round(valor(pn) * ajuste / valor(acc), 4)}
+    if ticker not in BANCOS and d.get("trailingNetIncome", {}).get("currencyCode") == moneda:
+        fila["roe"] = round(100 * valor("trailingNetIncome") / valor(pn), 1)
+    if ticker not in SIN_EV and "trailingEnterprisesValueEBITDARatio" in d:
+        fila["ev_ebitda"] = round(valor("trailingEnterprisesValueEBITDARatio"), 1)
+    if d.get("quarterlyNetDebt", {}).get("asOfDate") == fecha:
+        fila["deuda_pn"] = round(valor("quarterlyNetDebt") / valor(pn), 2)
+    return fila
+
+
+def actualizar_fundamentales() -> None:
+    ruta = DATA / "fundamentales.csv"
+    previo = pd.read_csv(ruta, index_col="accion") if ruta.exists() else pd.DataFrame()
+    indices = pd.read_csv(DATA.parent.parent / "inflacion-personal" / "data" / "indices.csv")
+    ipc = indices[indices["region"] == "Nacional"].set_index("periodo")["0"]
+    filas, fallas = {}, []
+    for t in PESOS:
+        try:
+            filas[t] = fundamental(t, ipc)
+        except Exception as e:
+            fallas.append(f"{t} ({e})")
+            if t in previo.index:
+                filas[t] = previo.loc[t].to_dict()
+    if fallas:  # aviso en GitHub, sin marcar error: la página muestra de cuándo es cada balance
+        print(f"::warning::Yahoo Finance no dio datos de {len(fallas)} empresas. {fallas[0]}")
+    if filas:
+        columnas = ["balance", "moneda", "valor_libro", "roe", "ev_ebitda", "deuda_pn"]
+        pd.DataFrame(filas).T.reindex(columns=columnas).to_csv(ruta, index_label="accion")
+        print(f"fundamentales.csv: {len(filas)} empresas, {len(fallas)} sin actualizar.")
+
+
 def actualizar_bonares() -> None:
     hoy = datetime.now(TZ_AR)
     if hoy.weekday() > 4 or hoy.hour < 17:
@@ -155,7 +210,7 @@ def actualizar_bonares() -> None:
 
 def main() -> int:
     errores = 0
-    for paso in (actualizar_bonares, actualizar_diario):
+    for paso in (actualizar_bonares, actualizar_diario, actualizar_fundamentales):
         try:
             paso()
         except Exception as e:  # si una fuente falla, se guarda igual la otra

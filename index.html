@@ -44,7 +44,7 @@ figure{margin:22px 0 6px}figcaption{margin-top:10px}
 .job+.job{margin-top:20px;padding-top:20px;border-top:1px solid var(--rule)}.job time{display:block}dl div+div{margin-top:12px}dt{font-weight:600;color:var(--deep)}
 @media(max-width:760px){.job,dl div{grid-template-columns:minmax(0,1fr)}header{padding-top:28px}#lang{top:24px}h1{font-size:28px;padding-right:96px}article,.jobs,.panel>dl{padding:18px 16px}.links.box{padding-inline:16px}
   nav button{flex:1 1 auto;padding:0 5px;font-size:13px}nav button::after{display:none}.cards{gap:6px}.cards button{padding:10px}.cards b{font-size:14px}.cards small{display:none}}
-@media(max-width:480px){nav button{padding:0 2px;font-size:12.5px}body{padding:0 14px}.bar{grid-template-columns:132px minmax(0,1fr) 54px;gap:8px;font-size:14px}}
+@media(max-width:480px){.cards{flex-wrap:wrap}.cards button{flex-basis:40%}nav button{padding:0 2px;font-size:12.5px}body{padding:0 14px}.bar{grid-template-columns:132px minmax(0,1fr) 54px;gap:8px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -68,6 +68,7 @@ figure{margin:22px 0 6px}figcaption{margin-top:10px}
     <button type="button" aria-controls="bandas"><b><span lang="es">Dólar y bandas cambiarias</span><span lang="en">Peso exchange-rate bands</span></b><small><span lang="es">El dólar mayorista contra el piso y el techo del BCRA.</span><span lang="en">Argentina's wholesale dollar against the central bank's floor and ceiling.</span></small></button>
     <button type="button" aria-controls="actividad"><b><span lang="es">Actividad económica por sector</span><span lang="en">Economic activity by sector</span></b><small><span lang="es">El EMAE del INDEC, abierto en sus 16 componentes.</span><span lang="en">Argentina's monthly activity indicator, by component.</span></small></button>
     <button type="button" aria-controls="inflacion"><b><span lang="es">Inflación personal</span><span lang="en">Personal inflation</span></b><small><span lang="es">Calculadora de la inflación de tu propia canasta.</span><span lang="en">A calculator for the inflation of your own basket.</span></small></button>
+    <button type="button" aria-controls="reeleccion"><b><span lang="es">Reelección de Milei</span><span lang="en">Milei's re-election</span></b><small><span lang="es">La probabilidad que descuentan Polymarket, los bonos y el Merval.</span><span lang="en">The odds priced in by Polymarket, bonds and stocks.</span></small></button>
   </div>
   <article class="panel" id="bandas"><h3 class="oculto"><span lang="es">Dólar y bandas cambiarias</span><span lang="en">Peso exchange-rate bands</span></h3>
     <p lang="es">El dólar mayorista contra el piso y el techo del BCRA, desde que empezó el régimen de bandas en abril de 2025. Los datos salen de MAE y del BCRA, y se actualizan solos dos veces por día hábil con Python y GitHub Actions.</p><p lang="en">Argentina's wholesale dollar against the central bank's floor and ceiling, since the band regime began in April 2025. Data comes from MAE and the central bank, and updates itself twice every weekday with Python and GitHub Actions.</p>
@@ -78,6 +79,9 @@ figure{margin:22px 0 6px}figcaption{margin-top:10px}
   <article class="panel" id="inflacion"><h3 class="oculto"><span lang="es">Inflación personal</span><span lang="en">Personal inflation</span></h3>
     <p lang="es">Calculadora de la inflación de tu propia canasta: cargás cómo repartís tus gastos y la compara con el IPC, mes a mes desde 2022. El alquiler puede ir en pesos o en dólares. Con los ponderadores del INDEC, la diferencia mensual con el IPC nacional es de hasta 0,12 puntos. Los datos se actualizan solos cada mes.</p><p lang="en">A calculator for the inflation of your own basket in Argentina: enter how you split your spending and it compares the result with the CPI, month by month since 2022. Rent can be in pesos or in dollars. With INDEC's own weights, the monthly difference from the national CPI is at most 0.12 points. The data updates itself every month.</p>
     <figure><div id="ipc"></div><figcaption id="ipccap"></figcaption></figure><div class="links"><a href="https://benchuga22.github.io/inflacion-personal/"><span lang="es">Calcular la tuya</span><span lang="en">Calculate yours</span></a><a href="https://github.com/Benchuga22/benchuga22.github.io/tree/main/inflacion-personal"><span lang="es">Código en GitHub</span><span lang="en">Code on GitHub</span></a></div></article>
+  <article class="panel" id="reeleccion"><h3 class="oculto"><span lang="es">Reelección de Milei</span><span lang="en">Milei's re-election</span></h3>
+    <p lang="es">Qué probabilidad de reelección en 2027 descuenta el mercado. Polymarket la da directo. Para los bonos y el Merval la estimo según dónde está el precio entre un escenario en que gana y otro en que pierde. En la página se pueden mover esos escenarios y ver qué precio cerraría la brecha en cada bono y acción. Los datos se actualizan solos después de cada rueda.</p><p lang="en">The probability of Milei being re-elected in 2027 that markets are pricing in. Polymarket gives it directly. For bonds and the Merval, Argentina's stock index, I estimate it from where the price sits between a scenario where he wins and one where he loses. On the page you can move those scenarios and see what price would close the gap for each bond and stock. The data updates itself after every trading day.</p>
+    <figure><div id="reel"></div><figcaption id="reelcap"></figcaption></figure><div class="links"><a href="https://benchuga22.github.io/reeleccion/"><span lang="es">Ver la página</span><span lang="en">View the page</span></a><a href="https://github.com/Benchuga22/benchuga22.github.io/tree/main/reeleccion"><span lang="es">Código en GitHub</span><span lang="en">Code on GitHub</span></a></div></article>
 </div></section>
 <section class="panel" id="cv"><h2 class="oculto">CV</h2><div class="box links">
   <a href="cv/CV_Benjamin_Gomez_Alonso_ES.pdf" download><span lang="es">Descargar en español (PDF)</span><span lang="en">Download in Spanish (PDF)</span></a>
@@ -120,6 +124,10 @@ let ipcMes="202611", ipc=[["04.5","Luz y gas","Electricity and gas",59.5],["04.1
   ["09","Recreación y cultura","Leisure and culture",31.4],["06","Salud","Health",29.9],["04r","Expensas y agua","Building fees and water",29.1],["11","Restaurantes y hoteles","Restaurants and hotels",28.5],
   ["0","IPC general","Headline CPI",28.3],["12","Cuidado personal","Personal care",28.1],["07","Transporte","Transport",27.3],["01","Alimentos y bebidas","Food and drinks",27.1],
   ["05","Equipamiento del hogar","Household goods",22.8],["02","Alcohol y tabaco","Alcohol and tobacco",16.6],["03","Ropa y calzado","Clothing and footwear",9.8],["usd","Alquiler en dólares","Rent in dollars",8.2]];
+// Probabilidad de reelección, en %, con los escenarios iniciales de reeleccion/index.html.
+// Se recalcula con reeleccion/data/diario.csv; si no carga, quedan estos valores, a reelDia.
+const RAWREEL="https://raw.githubusercontent.com/Benchuga22/benchuga22.github.io/main/reeleccion/data/diario.csv";
+let reelDia="2026-12-22", reel=[["Polymarket","Polymarket",55.5],["Bonos (GD35)","Bonds (GD35)",53.2],["Merval en dólares","Merval in dollars",50.3]];
 const root=document.documentElement, $=i=>document.getElementById(i), svg=$("usd");
 let l="es";
 const T=d=>Date.parse(d+"T00:00:00Z"), tr=(a,b)=>l==="es"?a:b;
@@ -153,11 +161,15 @@ function precios(){
   const a=ipcMes.slice(0,4),m=new Date(Date.UTC(+a,+ipcMes.slice(4)-1,1)).toLocaleDateString(tr("es-AR","en-US"),{month:"long",timeZone:"UTC"});
   $("ipccap").textContent=tr(`Suba de precios en pesos de diciembre de ${a-1} a ${m} de ${a}. Fuente: INDEC y BCRA.`,`Price increase in pesos from December ${a-1} to ${m} ${a}. Source: INDEC and BCRA, Argentina's central bank.`);
 }
+function probabilidades(){
+  $("reel").innerHTML=reel.map(([es,en,v])=>`<div class="bar"><span>${tr(es,en)}</span><i><b style="left:0;width:${v}%"></b></i><span>${num(v)}%</span></div>`).join("");
+  $("reelcap").textContent=tr(`Probabilidad de reelección al cierre del ${day(reelDia)}. En bonos y Merval depende de los escenarios supuestos.`,`Probability of re-election at the ${day(reelDia)} close. For bonds and the Merval it depends on the assumed scenarios.`);
+}
 function setLang(n){
   l=n;root.lang=root.dataset.l=n;
   $("lang").textContent=tr("English","Español");
   svg.setAttribute("aria-label",tr("Dólar mayorista entre el piso y el techo de la banda cambiaria","Wholesale dollar between the band's floor and ceiling"));
-  chart();bars();precios();
+  chart();bars();precios();probabilidades();
 }
 const boton=id=>document.querySelector(`.menu [aria-controls="${id}"]`);
 function abrir(id,si=true){
@@ -189,6 +201,18 @@ Promise.all([tabla("indices.csv"),tabla("dolar.csv")]).then(([I,D])=>{
   const nac=I.filter(r=>r[0]==="Nacional"),fin=nac.at(-1),mes=fin[1],dic=`${mes.slice(0,4)-1}12`,ini=nac.find(r=>r[1]===dic),usd=m=>+D.find(r=>r[0]===m)[1];
   const nuevo=ipc.map(([k,es,en])=>{const j=I[0].indexOf(k);return[k,es,en,((k==="usd"?usd(mes)/usd(dic):fin[j]/ini[j])-1)*100]});
   if(nuevo.every(r=>isFinite(r[3]))){ipc=nuevo;ipcMes=mes;precios()}
+}).catch(()=>{});
+
+fetch(RAWREEL).then(r=>{if(!r.ok)throw Error(r.status);return r.text()}).then(t=>{
+  const[d,poly,precio,rp,merval]=t.trim().split(/\r?\n/).at(-1).split(",").map((x,i)=>i?+x:x),h=T(d),f=[];
+  // Flujo del Global 2035, igual que en reeleccion/index.html
+  for(let y=2026,resta=100;y<=2035;y++)for(const m of[0,6]){const v=Date.UTC(y,m,9),am=y>=2031?10:0;
+    if(v>h)f.push([(v-h)/31557600000,resta*(v<=Date.UTC(2027,6,9)?4.125:v<=Date.UTC(2028,6,9)?4.75:5)/200+am]);resta-=am}
+  const vp=y=>f.reduce((s,[a,c])=>s+c/(1+y/2)**(2*a),0);
+  let a=0,b=2;for(let i=0;i<60;i++){const m=(a+b)/2;vp(m)>precio?a=m:b=m}
+  const base=a-rp/1e4,gana=vp(base+.04),pierde=vp(base+.14);
+  const v=[poly,(precio-pierde)/(gana-pierde),(merval-580)/(2500-580)].map(x=>Math.max(0,Math.min(100,x*100)));
+  if(v.every(isFinite)){reel=reel.map((r,i)=>[r[0],r[1],v[i]]);reelDia=d;probabilidades()}
 }).catch(()=>{});
 }
 </script>

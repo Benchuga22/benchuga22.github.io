@@ -7,6 +7,7 @@ La página principal es un único `index.html` estático, en español e inglés,
 - El gráfico del dólar lee los CSV de [bandas-cambiarias-app](https://github.com/Benchuga22/bandas-cambiarias-app), que se actualizan solos. Si no cargan, usa la copia incluida en la página.
 - Las barras del EMAE están en la constante `emae` y se actualizan a mano con cada dato nuevo de [emae_por_sector](https://github.com/Benchuga22/emae_por_sector).
 - Las barras de precios leen los CSV de `inflacion-personal/data/`, que se actualizan solos. Si no cargan, usa los valores de la constante `ipc`.
+- Las barras de la reelección leen `reeleccion/data/diario.csv` y usan los escenarios iniciales de esa página. Si se cambian allá, hay que cambiarlos también en `index.html`.
 - Las secciones y los proyectos se abren desde los menús o con un enlace directo, por ejemplo `/#cv` o `/#inflacion`.
 - `cv/`: el CV en PDF, en español e inglés, sin teléfono.
 

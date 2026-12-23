@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reelección de Milei: qué descuenta el mercado</title>
+<meta name="description" content="La probabilidad de reelección de Milei en 2027 según Polymarket, los bonos y el Merval.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,75..125,300..700;1,75..125,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14202a; --ink2:#51636f; --ink3:#7d8d99;
+  --paper:#e8edf0; --panel:#ffffff;
+  --rule:#c4d0d8; --rule-soft:#e2e9ed;
+  --serie:#0f6e8b; --serie-fill:rgba(15,110,139,.10);
+  --ref:#a8791a; --orig:#a2b2bd;
+  --up:#1b7a56; --down:#a63446;
+  --focus:#0f6e8b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:"Archivo","Helvetica Neue",Arial,sans-serif;
+  font-variant-numeric:tabular-nums; font-size:15px; line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:2px}
+
+.wrap{max-width:1240px;margin:0 auto;padding:26px 22px 46px}
+
+/* ── encabezado ───────────────────────────────── */
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;
+  padding-bottom:12px;border-bottom:2px solid var(--ink)}
+h1{margin:0;font-size:25px;font-weight:600;letter-spacing:-.015em;font-stretch:96%}
+header .sub{color:var(--ink2);font-size:14px;font-stretch:92%}
+header .stamp{margin-left:auto;color:var(--ink2);font-size:13px}
+header .stamp b{color:var(--ink);font-weight:600}
+.langbtn{align-self:center;border:1px solid var(--rule);background:var(--panel);
+  color:var(--ink2);font-size:12px;font-weight:600;font-stretch:90%;letter-spacing:.03em;
+  padding:5px 12px;border-radius:2px;flex:none}
+.langbtn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* ── panel principal ──────────────────────────── */
+.main{background:var(--panel);border:1px solid var(--rule);padding:18px 20px 12px;min-width:0}
+.titleline{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.titleline h2{margin:0;font-size:20px;font-weight:600;letter-spacing:-.01em;font-stretch:94%}
+.titleline .code{font-size:12px;font-weight:600;color:#fff;background:var(--ink);
+  padding:2px 6px;align-self:center}
+
+.readout{display:flex;flex-wrap:wrap;gap:0 30px;margin:16px 0 4px;
+  padding-bottom:14px;border-bottom:1px solid var(--rule-soft)}
+.kpi .lab{font-size:11.5px;color:var(--ink2);font-stretch:90%;margin-bottom:1px}
+.kpi .lab[title]{cursor:help;text-decoration:underline dotted;text-decoration-color:var(--rule);
+  text-decoration-thickness:1px;text-underline-offset:2px}
+.kpi .val{font-size:27px;font-weight:600;letter-spacing:-.02em;line-height:1.05;font-stretch:96%}
+.kpi .val small{font-size:14px;font-weight:400;color:var(--ink2);letter-spacing:0}
+.pos{color:var(--up)} .neg{color:var(--down)}
+
+.controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin:14px 0 6px}
+.seg{display:inline-flex;border:1px solid var(--rule)}
+.seg button{padding:5px 11px;font-size:12.5px;color:var(--ink2);font-stretch:90%;
+  border-right:1px solid var(--rule)}
+.seg button:last-child{border-right:none}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff;font-weight:600}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);
+  font-stretch:90%;cursor:pointer}
+.chk input{accent-color:var(--serie);margin:0}
+
+figure{margin:6px 0 0}
+.chart{width:100%;display:block;touch-action:pan-y}
+.chart text{font-family:inherit;font-variant-numeric:tabular-nums}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:12px;color:var(--ink2);font-stretch:90%}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.swatch{width:16px;height:0;border-top-width:2.5px;border-top-style:solid}
+
+.hoverbar{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;padding-top:9px;
+  border-top:1px solid var(--rule-soft);font-size:12.5px;color:var(--ink2);min-height:22px;font-stretch:90%}
+.hoverbar b{color:var(--ink);font-weight:600}
+
+/* ── pie ──────────────────────────────────────── */
+.about{margin-top:26px;padding:20px 24px;background:var(--panel);border:1px solid var(--rule);
+  border-left:3px solid var(--serie)}
+.about h3{margin:0 0 9px;font-size:16px;color:var(--ink);font-weight:600;font-stretch:94%;letter-spacing:-.01em}
+.about p{margin:0 0 10px;font-size:13.5px;color:var(--ink2);line-height:1.62}
+.about p:last-child{margin-bottom:0}
+.about b{color:var(--ink);font-weight:600}
+.notes{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px 34px;
+  font-size:12.5px;color:var(--ink2);line-height:1.55}
+.contact{margin-top:26px;padding-top:16px;border-top:1px solid var(--rule);
+  text-align:center;font-size:13px;color:var(--ink2);font-stretch:92%}
+.contact a{color:var(--serie);font-weight:600;text-decoration:none;margin-left:4px}
+.contact a:hover{text-decoration:underline}
+.notes h3{margin:0 0 5px;font-size:13px;color:var(--ink);font-weight:600;font-stretch:92%}
+.notes p{margin:0 0 8px}
+.notes a{color:var(--serie)}
+.fitbar{display:flex;align-items:center;gap:9px;margin:7px 0 3px}
+.fitbar .num{font-size:21px;font-weight:600;color:var(--ink);letter-spacing:-.02em}
+
+@media (prefers-reduced-motion:no-preference){
+  .item,.seg button{transition:background-color .12s ease,color .12s ease}
+}
+
+.main{margin-top:20px}
+.main .readout{margin-top:0}
+.live{font-size:11.5px;color:var(--ink2)}
+.chart{cursor:crosshair}
+.error{padding:30px 0;color:var(--down)}
+@media (max-width:700px){.wrap{padding:18px 12px 34px}.main{padding:14px 12px 10px}
+  .kpi .val{font-size:22px}.readout{gap:10px 22px}header .stamp{margin-left:0}}
+
+.kpi{flex:1 1 210px;max-width:300px}
+.kpi .val{color:var(--c,var(--ink))}
+.kpi .live{line-height:1.4;margin-top:3px}
+.sup{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px 34px;margin-top:22px;
+  padding:18px 20px;background:var(--panel);border:1px solid var(--rule)}
+.sup h3{margin:0 0 4px;font-size:16px;font-weight:600;font-stretch:94%}
+.sup p{margin:0 0 8px;font-size:12.5px;color:var(--ink2);line-height:1.5}
+.sup label{display:grid;grid-template-columns:104px 1fr 74px;gap:10px;align-items:center;font-size:13px;padding:4px 0}
+.sup input{width:100%;accent-color:var(--serie);margin:0}
+.sup output{text-align:right;font-weight:600}
+.sup button{padding:4px 0;color:var(--serie);font-size:12.5px;font-weight:600}
+.inv p b{color:var(--ink);font-weight:600}
+.fwd{font-size:27px;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:2px 0 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1 data-i18n="title"></h1>
+  <span class="stamp"><span data-i18n="ultimo"></span> <b id="stamp">—</b></span>
+  <button class="langbtn" id="langBtn" type="button">EN</button>
+</header>
+
+<section class="main">
+  <div class="readout" id="readout"></div>
+  <div class="controls">
+    <div class="seg" role="group" data-i18n-aria="periodo" id="rangos">
+      <button type="button" data-m="0" data-i18n="todo"></button>
+      <button type="button" data-m="3" data-i18n="m3"></button>
+      <button type="button" data-m="1" data-i18n="m1"></button>
+    </div>
+    <div class="seg" role="group" data-i18n-aria="vista" id="vistas">
+      <button type="button" data-v="prob" data-i18n="vProb"></button>
+      <button type="button" data-v="brecha" data-i18n="vBrecha"></button>
+    </div>
+  </div>
+  <figure>
+    <svg class="chart" id="chart" role="img" data-i18n-aria="chartAria"></svg>
+    <div class="legend" id="legend"></div>
+    <figcaption class="hoverbar" id="hover"></figcaption>
+  </figure>
+</section>
+
+<section class="sup">
+  <div><h3 data-i18n="sB"></h3><p data-i18n="sBp"></p>
+    <label><span data-i18n="gana"></span><input type="range" id="bg" min="200" max="700" step="25"><output id="bgo"></output></label>
+    <label><span data-i18n="pierde"></span><input type="range" id="bp" min="1000" max="2500" step="50"><output id="bpo"></output></label></div>
+  <div><h3 data-i18n="sM"></h3><p data-i18n="sMp"></p>
+    <label><span data-i18n="gana"></span><input type="range" id="mg" min="1800" max="3500" step="50"><output id="mgo"></output></label>
+    <label><span data-i18n="pierde"></span><input type="range" id="mp" min="300" max="1200" step="20"><output id="mpo"></output></label>
+    <button type="button" id="reset" data-i18n="reset"></button></div>
+  <div><h3 data-i18n="sF"></h3><div class="fwd" id="fwd">—</div><p id="fwdp"></p></div>
+</section>
+
+<section class="sup inv">
+  <div><h3 data-i18n="invT"></h3><p id="invp"></p></div>
+  <div><h3 data-i18n="invB"></h3><div id="invb"></div></div>
+  <div><h3 data-i18n="invM"></h3><div id="invm"></div></div>
+</section>
+
+<div class="notes">
+  <div><h3 data-i18n="n1T"></h3><p data-i18n="n1"></p></div>
+  <div><h3 data-i18n="n2T"></h3><p data-i18n="n2"></p></div>
+  <div><h3 data-i18n="n3T"></h3><p data-i18n="n3"></p></div>
+</div>
+
+<footer class="contact"><span data-i18n="contact"></span>
+  <a href="mailto:benjamingomezalonso@gmail.com">benjamingomezalonso@gmail.com</a></footer>
+</div>
+
+<script>
+// Los CSV se leen de GitHub directo: los commits del bot no vuelven a publicar GitHub Pages.
+const RAW="https://raw.githubusercontent.com/Benchuga22/benchuga22.github.io/main/reeleccion/";
+const POLY="https://gamma-api.polymarket.com/markets?slug=will-javier-milei-win-the-2027-argentina-presidential-election";
+const DIA=864e5, ANIO=365.25*DIA;
+// Escenarios de Citi (dic 2026): riesgo país en pb y Merval en dólares
+const BASE={bg:400,bp:1400,mg:2500,mp:580};
+const S={...BASE,meses:0,vista:"prob"};
+const I18N={
+  es:{title:"Reelección de Milei: qué descuenta el mercado",ultimo:"Último cierre",periodo:"Período",todo:"Todo",m3:"3 meses",m1:"1 mes",
+    chartAria:"Probabilidad de reelección según Polymarket, bonos y Merval",
+    poly:"Polymarket",bonos:"Bonos (GD35)",merval:"Merval en dólares",
+    vivo:"en vivo",cierre:"cierre del ",rango:(a,b)=>`${a} a ${b} si los supuestos se mueven 20%`,
+    sPoly:"Lo que se paga por “Milei gana en 2027”",
+    hint:"Pasá el cursor sobre el gráfico para leer día a día.",error:"No se pudieron cargar los datos. Probá recargar la página.",
+    gana:"Si gana",pierde:"Si pierde",pb:" pb",reset:"Volver a los supuestos iniciales",
+    sB:"Supuestos: riesgo país",sBp:"Con cada nivel se calcula cuánto valdría hoy el Global 2035. La probabilidad sale de dónde está el precio entre esos dos valores.",
+    sM:"Supuestos: Merval en dólares",sMp:"La probabilidad sale de dónde está el Merval entre estos dos valores.",
+    sF:"Tasa para cruzar la elección",
+    fwdp:(d,a,b)=>`Tasa anual en dólares entre octubre de 2027 y octubre de 2028, implícita en los bonos AO27 (${a}) y AO28 (${b}) al ${d}. Cuanto más alta, más riesgo electoral. No depende de ningún escenario.`,
+    riesgo:"Riesgo país",vista:"Vista",vProb:"Probabilidad",vBrecha:"Brecha con Polymarket",pp:" pp",brechaDe:n=>`${n} menos Polymarket`,
+    invT:"¿Y si Polymarket tiene razón?",invB:"Qué descuenta el bono",invM:"Qué descuenta el Merval",
+    invp:(p,d)=>`Es la cuenta al revés: se toma el <b>${p}</b> de Polymarket al cierre del ${d} y se despeja qué escenario tendría que esperar cada activo. Una brecha no es por sí sola un arbitraje: puede venir de los supuestos, y los activos también subirían si gana otro candidato promercado.`,
+    invP:(g,x)=>`Si gana vale <b>${g}</b>, si pierde descuenta <b>${x}</b>.`,invG:(p,x)=>`Si pierde vale <b>${p}</b>, si gana descuenta <b>${x}</b>.`,
+    imposible:"un valor imposible",rp:(a,b)=>`${a} pb (US$ ${b})`,
+    n1T:"Cómo leerlo",n1:`No es un pronóstico. Bonos y Merval sólo dan una probabilidad si se supone cuánto valdrían en cada resultado, y otros supuestos dan otro número. Además incluyen una prima por riesgo y se mueven por factores ajenos a la elección, como las tasas de EE. UU. o Brasil. Por eso los tres indicadores no se promedian.`,
+    n2T:"De dónde salen los datos",n2:`<a href="https://polymarket.com/event/argentina-presidential-election-winner">Polymarket</a>, incluido un eventual balotaje. Bonos y acciones: <a href="https://data912.com">data912</a>. Riesgo país y dólar CCL: <a href="https://argentinadatos.com">ArgentinaDatos</a>. Los escenarios iniciales son los que <a href="https://www.cronista.com/finanzas-mercados/apuesta-millonaria-de-wall-street-por-la-reeleccion-de-milei-estas-acciones-podrian-ganar-hasta-83/">usó Citi en diciembre de 2026</a>.`,
+    n3T:"Sobre el Merval",n3:`Se estima con una canasta de 21 acciones y pesos fijos aproximados, dividida por el dólar CCL. Contra 23 cierres del índice de septiembre y octubre de 2026, la diferencia máxima fue de 0,7%. Datos: <a href="data/diario.csv">diario.csv</a> · <a href="data/bonares.csv">bonares.csv</a>.`,
+    contact:"Consultas o feedback:",mes:["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],loc:"es-AR",langBtn:"EN",langAria:"Switch to English"},
+  en:{title:"Milei's re-election: what markets are pricing in",ultimo:"Last close",periodo:"Period",todo:"All",m3:"3 months",m1:"1 month",
+    chartAria:"Probability of re-election according to Polymarket, bonds and the Merval",
+    poly:"Polymarket",bonos:"Bonds (GD35)",merval:"Merval in dollars",
+    vivo:"live",cierre:"close, ",rango:(a,b)=>`${a} to ${b} if the assumptions move 20%`,
+    sPoly:"Price paid for “Milei wins in 2027”",
+    hint:"Hover over the chart to read day by day.",error:"The data could not be loaded. Try reloading the page.",
+    gana:"If he wins",pierde:"If he loses",pb:" bp",reset:"Back to the initial assumptions",
+    sB:"Assumptions: country risk",sBp:"Each level gives what the Global 2035 bond would be worth today. The probability is where the price sits between those two values.",
+    sM:"Assumptions: Merval in dollars",sMp:"The probability is where Argentina's stock index sits between these two values.",
+    sF:"Rate to cross the election",
+    fwdp:(d,a,b)=>`Annual dollar rate between October 2027 and October 2028, implied by the AO27 (${a}) and AO28 (${b}) bonds on ${d}. The higher it is, the more election risk. It does not depend on any scenario.`,
+    riesgo:"Country risk",vista:"View",vProb:"Probability",vBrecha:"Gap with Polymarket",pp:" pp",brechaDe:n=>`${n} minus Polymarket`,
+    invT:"What if Polymarket is right?",invB:"What the bond is pricing in",invM:"What the Merval is pricing in",
+    invp:(p,d)=>`The same math in reverse: take Polymarket's <b>${p}</b> at the ${d} close and solve for the scenario each asset would have to expect. A gap is not an arbitrage by itself: it can come from the assumptions, and these assets would also rise if another pro-market candidate won.`,
+    invP:(g,x)=>`If a win is worth <b>${g}</b>, a loss is priced at <b>${x}</b>.`,invG:(p,x)=>`If a loss is worth <b>${p}</b>, a win is priced at <b>${x}</b>.`,
+    imposible:"an impossible value",rp:(a,b)=>`${a} bp (US$ ${b})`,
+    n1T:"How to read it",n1:`This is not a forecast. Bonds and the Merval only give a probability once you assume what they would be worth under each outcome, and other assumptions give another number. They also carry a risk premium and move for reasons unrelated to the election, such as US rates or Brazil. That is why the three indicators are not averaged.`,
+    n2T:"Where the data comes from",n2:`<a href="https://polymarket.com/event/argentina-presidential-election-winner">Polymarket</a>, including a possible runoff. Bonds and stocks: <a href="https://data912.com">data912</a>. Country risk and the CCL dollar: <a href="https://argentinadatos.com">ArgentinaDatos</a>. The initial scenarios are the ones <a href="https://www.cronista.com/finanzas-mercados/apuesta-millonaria-de-wall-street-por-la-reeleccion-de-milei-estas-acciones-podrian-ganar-hasta-83/">Citi used in December 2026</a>.`,
+    n3T:"About the Merval",n3:`Estimated with a basket of 21 stocks and approximate fixed weights, divided by the CCL dollar. Against 23 index closes from September and October 2026, the largest difference was 0.7%. Data: <a href="data/diario.csv">diario.csv</a> · <a href="data/bonares.csv">bonares.csv</a>.`,
+    contact:"Questions or feedback:",mes:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],loc:"en-US",langBtn:"ES",langAria:"Cambiar a español"}
+};
+let LANG="es",T=I18N.es,datos=[],bonares=[],vivo=null;
+const $=id=>document.getElementById(id);
+const nf=(v,d=0)=>v.toLocaleString(T.loc,{minimumFractionDigits:d,maximumFractionDigits:d});
+const pc=v=>nf(v*100)+"%";
+const fecha=t=>{const d=new Date(t),D=d.getUTCDate(),m=T.mes[d.getUTCMonth()],y=d.getUTCFullYear();return LANG==="en"?`${m} ${D}, ${y}`:`${D} ${m} ${y}`;};
+
+/* ── cuentas ──────────────────────────────────── */
+// raíz por bisección de una función decreciente
+function raiz(f,a,b){for(let i=0;i<60;i++){const m=(a+b)/2;if(f(m)>0)a=m;else b=m;}return(a+b)/2;}
+// Global 2035: cupón semestral 4,125% hasta jul 2027, 4,75% hasta jul 2028 y 5% después;
+// amortiza en 10 cuotas iguales desde enero de 2031
+const GD35=(()=>{const f=[];let resta=100;
+  for(let y=2026;y<=2035;y++)for(const m of[0,6]){const t=Date.UTC(y,m,9);
+    const c=t<=Date.UTC(2027,6,9)?4.125:t<=Date.UTC(2028,6,9)?4.75:5, am=y>=2031?10:0;
+    f.push([t,resta*c/200+am]);resta-=am;}
+  return f;})();
+const vpGD=(t,y)=>GD35.reduce((s,[d,c])=>d>t?s+c/(1+y/2)**(2*(d-t)/ANIO):s,0);
+// La tasa base es la TIR del día menos el riesgo país; cada escenario le suma su riesgo país
+const tasaBase=([t,,precio,rp])=>raiz(y=>vpGD(t,y)-precio,0,2)-rp/1e4;
+function probBonos(r,g,p){
+  const base=tasaBase(r),G=vpGD(r[0],base+g/1e4),P=vpGD(r[0],base+p/1e4);
+  return (r[2]-P)/(G-P);
+}
+const probMerval=(r,g,p)=>(r[4]-p)/(g-p);
+// Lectura inversa: con la probabilidad dada, precio = prob·gana + (1-prob)·pierde
+const siPierde=(precio,q,gana)=>(precio-q*gana)/(1-q), siGana=(precio,q,pierde)=>(precio-(1-q)*pierde)/q;
+// Riesgo país que corresponde a un precio del GD35; null si ese precio exige un riesgo país negativo o no existe
+function riesgoDe(r,precio){
+  const base=tasaBase(r);if(!(precio>0)||precio>vpGD(r[0],base))return null;
+  return (raiz(y=>vpGD(r[0],y)-precio,0,5)-base)*1e4;
+}
+const tope=x=>Math.max(0,Math.min(1,x));
+// Menor y mayor probabilidad al mover cada supuesto 20% para arriba y para abajo
+function rango(f,r,g,p){const v=[.8,1,1.2].flatMap(a=>[.8,1,1.2].map(b=>tope(f(r,g*a,p*b))));return[Math.min(...v),Math.max(...v)];}
+// Bonares: 6% anual, pago mensual y capital al vencimiento
+function flujo(t,vto){const v=new Date(vto),f=[[vto,100.5]];
+  for(let i=1;;i++){const d=Date.UTC(v.getUTCFullYear(),v.getUTCMonth()-i,28);if(d<=t)break;f.push([d,.5]);}
+  return f.map(([d,c])=>[(d-t)/ANIO,c]);}
+function forward([t,p27,p28]){
+  const v1=Date.UTC(2027,9,29),v2=Date.UTC(2028,9,31);if(t>=v1)return null;
+  const tir=(f,p)=>raiz(y=>f.reduce((s,[a,c])=>s+c/(1+y)**a,0)-p,-.5,3);
+  const y1=tir(flujo(t,v1),p27),y2=tir(flujo(t,v2),p28),a=(v1-t)/ANIO,b=(v2-t)/ANIO;
+  return ((1+y2)**b/(1+y1)**a)**(1/(b-a))-1;
+}
+
+/* ── datos ────────────────────────────────────── */
+async function bajar(url,ms=10000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw Error(r.status);return await r.text();}finally{clearTimeout(t);}}
+async function csv(path){
+  let txt;try{txt=await bajar(RAW+path);}catch(e){txt=await bajar(path);}
+  const f=txt.trim().split(/\r?\n/).slice(1).map(l=>{const p=l.split(",");return[Date.parse(p[0]+"T00:00:00Z"),...p.slice(1).map(Number)];}).filter(r=>r.every(isFinite));
+  if(!f.length)throw Error("vacío");return f.sort((a,b)=>a[0]-b[0]);
+}
+async function traerVivo(){
+  try{const m=JSON.parse(await bajar(POLY))[0],v=Number(JSON.parse(m.outcomePrices)[0]);if(!m.closed&&v>0&&v<1)return v;}catch(e){}return null;
+}
+
+/* ── dibujo ───────────────────────────────────── */
+const series=()=>[
+  {n:T.poly,c:"--ink",f:r=>r[1]},
+  {n:T.bonos,c:"--serie",f:r=>tope(probBonos(r,S.bg,S.bp))},
+  {n:T.merval,c:"--ref",f:r=>tope(probMerval(r,S.mg,S.mp))}];
+
+function lectura(){
+  const u=datos[datos.length-1],s=series();$("stamp").textContent=fecha(u[0]);
+  const k=(x,v,a,b)=>`<div class="kpi" style="--c:var(${x.c})"><div class="lab">${x.n}</div><div class="val">${pc(v)}</div><div class="live">${a}<br>${b}</div></div>`;
+  $("readout").innerHTML=k(s[0],vivo??u[1],T.sPoly,vivo!=null?T.vivo:T.cierre+fecha(u[0]))
+    +k(s[1],s[1].f(u),T.rango(...rango(probBonos,u,S.bg,S.bp).map(pc)),`US$ ${nf(u[2],2)} · ${nf(u[3])}${T.pb}`)
+    +k(s[2],s[2].f(u),T.rango(...rango(probMerval,u,S.mg,S.mp).map(pc)),`US$ ${nf(u[4])}`);
+  const q=u[1],base=tasaBase(u),V=x=>vpGD(u[0],base+x/1e4),us=v=>v>0?"US$ "+nf(v):T.imposible;
+  const rp=v=>{const x=riesgoDe(u,v);return x==null?T.imposible:T.rp(nf(x),nf(v,1));};
+  $("invp").innerHTML=T.invp(nf(q*100,1)+"%",fecha(u[0]));
+  $("invb").innerHTML=`<p>${T.invP(T.rp(nf(S.bg),nf(V(S.bg),1)),rp(siPierde(u[2],q,V(S.bg))))}</p><p>${T.invG(T.rp(nf(S.bp),nf(V(S.bp),1)),rp(siGana(u[2],q,V(S.bp))))}</p>`;
+  $("invm").innerHTML=`<p>${T.invP(us(S.mg),us(siPierde(u[4],q,S.mg)))}</p><p>${T.invG(us(S.mp),us(siGana(u[4],q,S.mp)))}</p>`;
+  for(const i of["bg","bp","mg","mp"]){$(i).value=S[i];$(i+"o").textContent=i[0]==="b"?nf(S[i])+T.pb:"US$ "+nf(S[i]);}
+  const b=bonares[bonares.length-1],f=b&&forward(b);
+  if(f!=null){$("fwd").textContent=nf(f*100,1)+"%";$("fwdp").textContent=T.fwdp(fecha(b[0]),"US$ "+nf(b[1],2),"US$ "+nf(b[2],2));}
+}
+function dibujar(){
+  const svg=$("chart");svg.replaceChildren();
+  const E=(n,a,txt)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",n);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e;};
+  const W=svg.clientWidth||860,H=Math.max(300,Math.min(440,W*.42)),M={t:14,r:S.vista==="brecha"?60:46,b:30,l:S.vista==="brecha"?56:44};
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.setAttribute("height",H);
+  const x1=datos[datos.length-1][0];let x0=datos[0][0];
+  if(S.meses){const d=new Date(x1);d.setUTCMonth(d.getUTCMonth()-S.meses);x0=Math.max(x0,+d);}
+  const L=datos.filter(r=>r[0]>=x0),br=S.vista==="brecha";
+  const ss=series().slice(br?1:0).map(s=>br?{...s,n:T.brechaDe(s.n),f:r=>s.f(r)-r[1]}:s).map(s=>({...s,v:L.map(s.f)}));
+  const todos=ss.flatMap(s=>s.v),lo=br?Math.min(0,Math.floor(Math.min(...todos)/.25)*.25):0,hi=br?Math.max(.25,Math.ceil(Math.max(...todos)/.25)*.25):1;
+  const et0=v=>br?(Math.round(v*100)>0?"+":"")+nf(v*100)+T.pp:pc(v);
+  const X=t=>M.l+(t-x0)/(x1-x0)*(W-M.l-M.r),Y=v=>H-M.b-(v-lo)/(hi-lo)*(H-M.t-M.b),yb=H-M.b;
+  for(let v=lo;v<=hi+.001;v+=.25){
+    E("line",{x1:M.l,x2:W-M.r,y1:Y(v),y2:Y(v),stroke:v===(br?0:.5)?"var(--rule)":"var(--rule-soft)"});
+    E("text",{x:M.l-8,y:Y(v)+4,"text-anchor":"end","font-size":11.5,fill:"var(--ink2)"},et0(v));}
+  const marcas=[];
+  if(S.meses===1)for(let t=x0;t<=x1;t+=7*DIA)marcas.push([t,`${new Date(t).getUTCDate()} ${T.mes[new Date(t).getUTCMonth()]}`]);
+  else{const cada=Math.ceil((x1-x0)/DIA/30.4/(W<600?5:12));let d=new Date(x0);
+    for(let i=1;;i++){const t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+i,1);if(t>x1)break;
+      const m=new Date(t).getUTCMonth();if(m%cada===0)marcas.push([t,T.mes[m]+" "+String(new Date(t).getUTCFullYear()).slice(2)]);}}
+  for(const[t,s]of marcas)E("text",{x:X(t),y:yb+18,"text-anchor":"middle","font-size":11.5,fill:"var(--ink2)"},s);
+  // etiquetas del final, separadas para que no se pisen
+  const et=ss.map(s=>({c:s.c,v:s.v[s.v.length-1],y:Y(s.v[s.v.length-1])})).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<et.length;i++)et[i].y=Math.max(et[i].y,et[i-1].y+15);
+  const sobra=et[et.length-1].y-yb;if(sobra>0)for(let i=et.length-1,m=yb;i>=0;i--,m-=15)et[i].y=Math.min(et[i].y,m);
+  for(const s of ss){
+    E("path",{d:s.v.map((v,i)=>(i?"L":"M")+X(L[i][0]).toFixed(1)+","+Y(v).toFixed(1)).join(""),fill:"none",stroke:`var(${s.c})`,"stroke-width":2.2,"stroke-linejoin":"round"});
+    E("circle",{cx:X(x1),cy:Y(s.v[s.v.length-1]),r:4,fill:`var(${s.c})`,stroke:"var(--panel)","stroke-width":2});}
+  for(const e of et)E("text",{x:X(x1)+9,y:e.y+4,"font-size":13,"font-weight":600,fill:`var(${e.c})`},et0(e.v));
+  $("legend").innerHTML=ss.map(s=>`<span><i class="swatch" style="border-top-color:var(${s.c})"></i>${s.n}</span>`).join("");
+  const hb=$("hover");hb.textContent=T.hint;
+  const cur=E("line",{y1:M.t,y2:yb,stroke:"var(--ink2)",visibility:"hidden"});
+  svg.onpointermove=ev=>{
+    const t=x0+(ev.clientX-svg.getBoundingClientRect().left-M.l)/(W-M.l-M.r)*(x1-x0);
+    const i=L.reduce((a,r,j)=>Math.abs(r[0]-t)<Math.abs(L[a][0]-t)?j:a,0),r=L[i];
+    cur.setAttribute("x1",X(r[0]));cur.setAttribute("x2",X(r[0]));cur.setAttribute("visibility","visible");
+    hb.innerHTML=`<b>${fecha(r[0])}</b>`+ss.map(s=>`<span>${s.n} <b>${et0(s.v[i])}</b></span>`).join("")
+      +`<span>GD35 <b>US$ ${nf(r[2],2)}</b></span><span>${T.riesgo} <b>${nf(r[3])}${T.pb}</b></span><span>Merval <b>US$ ${nf(r[4])}</b></span>`;};
+  svg.onpointerleave=()=>{cur.setAttribute("visibility","hidden");hb.textContent=T.hint;};
+  document.querySelectorAll("#rangos button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.m===S.meses));
+  document.querySelectorAll("#vistas button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.vista));
+}
+const render=()=>{lectura();dibujar();};
+let listo=false;
+function applyLang(lang){
+  LANG=lang;T=I18N[lang];document.documentElement.lang=lang==="en"?"en":"es-AR";document.title=T.title;
+  document.querySelectorAll("[data-i18n]").forEach(e=>e.innerHTML=T[e.dataset.i18n]);
+  document.querySelectorAll("[data-i18n-aria]").forEach(e=>e.setAttribute("aria-label",T[e.dataset.i18nAria]));
+  $("langBtn").textContent=T.langBtn;$("langBtn").setAttribute("aria-label",T.langAria);
+  if(listo)render();
+}
+$("langBtn").onclick=()=>applyLang(LANG==="es"?"en":"es");
+applyLang("es");
+(async()=>{
+  try{[datos,bonares]=await Promise.all([csv("data/diario.csv"),csv("data/bonares.csv").catch(()=>[])]);}
+  catch(e){document.querySelector(".main").innerHTML=`<p class="error" data-i18n="error">${T.error}</p>`;return;}
+  document.querySelectorAll("#rangos button").forEach(b=>b.onclick=()=>{S.meses=+b.dataset.m;dibujar();});
+  document.querySelectorAll("#vistas button").forEach(b=>b.onclick=()=>{S.vista=b.dataset.v;dibujar();});
+  for(const i of["bg","bp","mg","mp"])$(i).oninput=e=>{S[i]=+e.target.value;render();};
+  $("reset").onclick=()=>{Object.assign(S,BASE);render();};
+  let an=0;new ResizeObserver(()=>{const w=$("chart").clientWidth;if(w!==an){an=w;dibujar();}}).observe($("chart"));
+  listo=true;render();vivo=await traerVivo();if(vivo!=null)lectura();
+})();
+</script>
+</body>
+</html>

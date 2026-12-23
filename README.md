@@ -17,3 +17,12 @@ La página principal es un único `index.html` estático, en español e inglés,
 - `index.html`: la página. El cálculo se hace en el navegador.
 - `scripts/actualizar_datos.py`: baja el IPC del INDEC y el dólar mayorista del BCRA a `data/`. Lo corre `.github/workflows/actualizar_inflacion.yml` del 9 al 20 de cada mes.
 - `data/ponderadores.csv`: pesos oficiales por región (`ponderadores_ipc.xls` del INDEC). Es fijo: si el INDEC cambia la canasta, el script corta con un error y hay que actualizarlo a mano.
+
+## Reelección de Milei
+
+[reeleccion/](reeleccion/) muestra qué probabilidad de reelección descuentan Polymarket, los bonos y el Merval: https://benchuga22.github.io/reeleccion/
+
+- `index.html`: la página. Las probabilidades se calculan en el navegador, con escenarios que se pueden mover.
+- `scripts/actualizar_datos.py`: baja los precios a `data/`. Lo corre `.github/workflows/actualizar_reeleccion.yml` después de cada rueda (17:17 y 22:17) y a la mañana siguiente (8:17), hora argentina.
+- `data/bonares.csv`: precios del AO27 y el AO28. No hay histórico gratuito, así que se acumula día a día y no se puede rehacer.
+- El Merval se estima con una canasta de acciones de pesos fijos. Conviene compararlo cada tanto con el índice.

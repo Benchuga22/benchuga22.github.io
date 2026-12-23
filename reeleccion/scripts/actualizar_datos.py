@@ -8,6 +8,8 @@ Actualiza los datos de la página de probabilidad de reelección:
         merval_usd     Merval en dólares CCL, estimado con una canasta de acciones (ver abajo)
     data/bonos.csv     precio de los Globales y Bonares en dólares MEP (data912)
     data/acciones.csv  precio en pesos de las acciones de la canasta, y el dólar CCL
+    data/filtros.csv   por acción: precio promedio de octubre de 2023 en dólares CCL, llevado a las
+                       acciones de hoy, y volumen diario promedio de las últimas 20 ruedas en dólares
     data/bonares.csv   precio del AO27 y el AO28 en dólares MEP (data912). No hay histórico
                        gratuito, así que se guarda el dato de cada día.
 
@@ -20,6 +22,7 @@ Uso:
 """
 import sys
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -50,13 +53,18 @@ def traer(url: str, **params):
     return r.json()
 
 
-def historico(tipo: str, ticker: str) -> pd.Series:
-    """Cierres diarios de data912, corregidos por splits."""
+@lru_cache(maxsize=None)
+def filas_data912(tipo: str, ticker: str) -> list:
     filas = traer(f"{DATA912}/historical/{tipo}/{ticker}")
     if not filas or "c" not in filas[0]:
         raise RuntimeError(f"data912 no devolvió el histórico de {ticker}: {str(filas)[:100]}")
-    s = pd.Series({f["date"]: float(f["c"]) for f in filas}).sort_index()
-    s = s[s.index >= "2026-04-01"]
+    return filas
+
+
+def historico(tipo: str, ticker: str, desde: str = "2026-04-01") -> pd.Series:
+    """Cierres diarios de data912, corregidos por splits."""
+    s = pd.Series({f["date"]: float(f["c"]) for f in filas_data912(tipo, ticker)}).sort_index()
+    s = s[s.index >= desde]
     cambio = s / s.shift()
     for fecha, x in cambio[(cambio < 0.55) | (cambio > 1.9)].items():
         s[s.index < fecha] *= 1 / round(1 / x) if x < 1 else round(x)
@@ -85,6 +93,18 @@ def en_fechas(s: pd.Series, fechas: pd.Index) -> pd.Series:
     return r
 
 
+def filtros(ccl: pd.Series) -> pd.DataFrame:
+    filas = {}
+    for t in PESOS:
+        s = historico("stocks", t, "2023-10-01")
+        piso = (s / en_fechas(ccl, s.index))[:"2023-10-31"]
+        ultimas = sorted(filas_data912("stocks", t), key=lambda f: f["date"])[-20:]
+        volumen = pd.Series({f["date"]: f["v"] * f["c"] for f in ultimas})
+        filas[t] = {"piso_usd": piso.mean() if len(piso) >= 15 else None,
+                    "volumen_usd": round((volumen / en_fechas(ccl, volumen.index)).mean())}
+    return pd.DataFrame(filas).T
+
+
 def actualizar_diario() -> None:
     bonos = pd.DataFrame({t: historico("bonds", t + "D") for t in BONOS}).sort_index()
     gd35 = bonos["GD35"].dropna()
@@ -109,6 +129,7 @@ def actualizar_diario() -> None:
     acciones = precios.reindex(df.index, method="ffill").round(3)
     acciones.insert(0, "ccl", en_fechas(ccl, df.index).round(2))
     acciones.to_csv(DATA / "acciones.csv", index_label="fecha")
+    filtros(ccl).astype({"volumen_usd": int}).to_csv(DATA / "filtros.csv", index_label="accion", float_format="%.4f")
     print(f"diario.csv: {len(df)} días. Último: {df.index[-1]} {df.iloc[-1].to_dict()}")
 
 

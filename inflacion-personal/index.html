@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tu inflación personal</title>
+<meta name="description" content="Calculá la inflación de tu propia canasta, mes a mes desde 2022, con los datos del INDEC.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,75..125,300..700;1,75..125,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14202a; --ink2:#51636f; --ink3:#7d8d99;
+  --paper:#e8edf0; --panel:#ffffff;
+  --rule:#c4d0d8; --rule-soft:#e2e9ed;
+  --serie:#0f6e8b; --serie-fill:rgba(15,110,139,.10);
+  --ref:#a8791a; --up:#1b7a56; --down:#a63446; --focus:#0f6e8b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:"Archivo","Helvetica Neue",Arial,sans-serif;
+  font-variant-numeric:tabular-nums; font-size:15px; line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:26px 22px 46px}
+
+/* ── encabezado ───────────────────────────────── */
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;
+  padding-bottom:12px;border-bottom:2px solid var(--ink)}
+h1{margin:0;font-size:25px;font-weight:600;letter-spacing:-.015em;font-stretch:96%}
+header .sub{color:var(--ink2);font-size:14px;font-stretch:92%}
+header .stamp{margin-left:auto;color:var(--ink2);font-size:13px}
+header .stamp b{color:var(--ink);font-weight:600}
+.langbtn{align-self:center;border:1px solid var(--rule);background:var(--panel);
+  color:var(--ink2);font-size:12px;font-weight:600;font-stretch:90%;letter-spacing:.03em;
+  padding:5px 12px;border-radius:2px;flex:none}
+.langbtn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* ── grilla ───────────────────────────────────── */
+.grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:22px;margin-top:20px}
+
+/* ── canasta ──────────────────────────────────── */
+.rail{background:var(--panel);border:1px solid var(--rule);align-self:start}
+.rail h2{margin:0;font-size:16px;font-weight:600;font-stretch:94%;letter-spacing:-.01em}
+.rail .top{padding:13px 14px 11px;border-bottom:1px solid var(--rule)}
+.rail .top p{margin:3px 0 10px;font-size:12.5px;color:var(--ink2);line-height:1.45;font-stretch:92%}
+.opts{display:flex;justify-content:space-between;align-items:center;gap:10px}
+select{border:1px solid var(--rule);background:var(--panel);font-size:12.5px;color:var(--ink2);
+  padding:5px 6px;border-radius:0;font-stretch:90%}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;
+  padding:5px 14px;border-bottom:1px solid var(--rule-soft)}
+.row label{font-size:13px;line-height:1.25;font-stretch:90%}
+.field{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ink2)}
+.field input{width:62px;text-align:right;padding:4px 6px;border:1px solid var(--rule);
+  border-radius:0;background:var(--panel);color:var(--ink);font-size:13.5px;font-weight:600}
+.pesos .field input{width:104px}
+.field input:hover{border-color:var(--ink3)}
+.field .u{min-width:14px}
+.pesos .field .u{order:-1;text-align:right}
+.rent{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);
+  font-stretch:90%;padding-bottom:3px}
+.rent .seg button{padding:3px 9px;font-size:12px}
+.total{display:flex;justify-content:space-between;padding:10px 14px 2px;font-size:13.5px;font-weight:600}
+.aviso{padding:0 14px;font-size:12px;color:var(--ink2);min-height:18px;font-stretch:92%}
+.acts{display:flex;gap:16px;padding:8px 14px 13px}
+.acts button{padding:0;font-size:12.5px;color:var(--serie);font-weight:600;font-stretch:92%}
+.acts button:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* ── panel principal ──────────────────────────── */
+.main{background:var(--panel);border:1px solid var(--rule);padding:18px 20px 14px;min-width:0}
+.main h2{margin:0;font-size:20px;font-weight:600;letter-spacing:-.01em;font-stretch:94%}
+.readout{display:flex;flex-wrap:wrap;gap:12px 34px;margin:0 0 4px;
+  padding-bottom:14px;border-bottom:1px solid var(--rule-soft)}
+.kpi .lab{font-size:12px;color:var(--ink2);font-stretch:90%;margin-bottom:1px}
+.kpi .val{font-size:27px;font-weight:600;letter-spacing:-.02em;line-height:1.1;font-stretch:96%}
+.kpi .cmp{font-size:12px;color:var(--ink2);font-stretch:90%;margin-top:2px}
+.pos{color:var(--up)} .neg{color:var(--down)}
+.controls{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:14px 0 6px}
+.seg{display:inline-flex;border:1px solid var(--rule)}
+.seg button{padding:5px 11px;font-size:12.5px;color:var(--ink2);font-stretch:90%;
+  border-right:1px solid var(--rule)}
+.seg button:last-child{border-right:none}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff;font-weight:600}
+figure{margin:6px 0 0}
+.chart{width:100%;display:block;touch-action:pan-y}
+.chart text{font-family:inherit;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:12px;color:var(--ink2);font-stretch:90%}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.swatch{width:16px;height:0;border-top:2.5px solid}
+.swatch.bar{height:10px;width:10px;border:none}
+.hoverbar{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;padding-top:9px;
+  border-top:1px solid var(--rule-soft);font-size:12.5px;color:var(--ink2);min-height:22px;font-stretch:90%}
+.hoverbar b{color:var(--ink);font-weight:600}
+.dolar{margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--ref);background:#f7f4ec;
+  font-size:13px;color:var(--ink2);line-height:1.55}
+.dolar b{color:var(--ink);font-weight:600}
+
+/* ── aportes ──────────────────────────────────── */
+.aportes{margin-top:22px}
+.aportes h3{margin:0;font-size:16px;font-weight:600;font-stretch:94%;letter-spacing:-.01em}
+.aportes p{margin:2px 0 8px;font-size:12.5px;color:var(--ink2)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11.5px;font-weight:500;color:var(--ink2);text-align:right;padding:5px 0 5px 12px;
+  border-bottom:1px solid var(--rule);font-stretch:90%}
+td{padding:6px 0 6px 12px;border-bottom:1px solid var(--rule-soft);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0;white-space:normal}
+td:first-child{font-stretch:92%;line-height:1.25}
+td.barra{width:34%}
+td.barra i{display:block;height:10px;background:var(--serie)}
+td.barra i.neg{background:var(--down)}
+tfoot td{font-weight:600;border-bottom:none;border-top:1px solid var(--rule)}
+
+/* ── pie ──────────────────────────────────────── */
+.about{margin-top:26px;padding:20px 24px;background:var(--panel);border:1px solid var(--rule);
+  border-left:3px solid var(--serie)}
+.about h3{margin:0 0 9px;font-size:16px;font-weight:600;font-stretch:94%;letter-spacing:-.01em}
+.about p{margin:0 0 10px;font-size:13.5px;color:var(--ink2);line-height:1.62;max-width:95ch}
+.about p:last-child{margin-bottom:0}
+.about b{color:var(--ink);font-weight:600}
+.notes{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px 34px;
+  font-size:12.5px;color:var(--ink2);line-height:1.55}
+.notes h3{margin:0 0 5px;font-size:13px;color:var(--ink);font-weight:600;font-stretch:92%}
+.notes p{margin:0 0 8px}
+.notes a{color:var(--serie)}
+.contact{margin-top:26px;padding-top:16px;border-top:1px solid var(--rule);
+  text-align:center;font-size:13px;color:var(--ink2);font-stretch:92%}
+.contact a{color:var(--serie);font-weight:600;text-decoration:none;margin-left:4px}
+.contact a:hover{text-decoration:underline}
+.error{padding:30px 0;text-align:center;color:var(--ink2)}
+[hidden]{display:none!important}
+
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)} .kpi .val{font-size:22px}}
+@media (max-width:560px){
+  .wrap{padding:18px 14px 36px} header .stamp{margin-left:0}
+  .field input{font-size:16px} td.barra,th.barra{display:none}
+  .readout{display:grid;grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1 data-i18n="title"></h1>
+  <span class="sub" data-i18n="subtitle"></span>
+  <span class="stamp"><span data-i18n="ultimo"></span> <b id="stamp">—</b></span>
+  <button class="langbtn" id="langBtn" type="button">EN</button>
+</header>
+
+<div class="grid" id="app">
+  <section class="rail" id="rail">
+    <div class="top">
+      <h2 data-i18n="canasta"></h2>
+      <p id="ayuda"></p>
+      <div class="opts">
+        <div class="seg" id="modo" role="group" data-i18n-aria="ariaModo">
+          <button type="button" data-v="pct">%</button><button type="button" data-v="ars">$</button>
+        </div>
+        <select id="region" data-i18n-aria="ariaRegion"></select>
+      </div>
+    </div>
+    <div id="filas"></div>
+    <div class="total"><span data-i18n="total"></span><span id="total"></span></div>
+    <div class="aviso" id="aviso" role="status"></div>
+    <div class="acts">
+      <button type="button" id="btnIndec" data-i18n="usarIndec"></button>
+      <button type="button" id="btnCero" data-i18n="vaciar"></button>
+    </div>
+  </section>
+
+  <section class="main">
+    <p class="error" id="vacio" data-i18n="vacio" hidden></p>
+    <div id="resultado">
+      <div class="readout" id="readout"></div>
+      <div class="controls">
+        <div class="seg" id="vista" role="group" data-i18n-aria="ariaVista">
+          <button type="button" data-v="mes" data-i18n="vMes"></button>
+          <button type="button" data-v="acum" data-i18n="vAcum"></button>
+          <button type="button" data-v="ia" data-i18n="vIa"></button>
+        </div>
+        <div class="seg" id="rango" role="group" data-i18n-aria="ariaRango">
+          <button type="button" data-v="anio" id="rAnio"></button>
+          <button type="button" data-v="m12" data-i18n="r12"></button>
+          <button type="button" data-v="todo" data-i18n="rTodo"></button>
+        </div>
+      </div>
+      <figure>
+        <svg class="chart" id="chart" role="img"></svg>
+        <div class="legend" id="legend"></div>
+        <figcaption class="hoverbar" id="hover"></figcaption>
+      </figure>
+      <div class="dolar" id="dolar"></div>
+      <div class="aportes">
+        <h3 data-i18n="apT"></h3>
+        <p id="apSub"></p>
+        <table>
+          <thead><tr><th data-i18n="cCat"></th><th data-i18n="cPeso"></th><th data-i18n="cSuba"></th>
+            <th data-i18n="cAporte"></th><th class="barra"></th></tr></thead>
+          <tbody id="apBody"></tbody><tfoot id="apFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="about"><h3 data-i18n="abT"></h3><div data-i18n="ab"></div></section>
+
+<div class="notes">
+  <div><h3 data-i18n="n1T"></h3><div data-i18n="n1"></div></div>
+  <div><h3 data-i18n="n2T"></h3><div data-i18n="n2"></div></div>
+  <div><h3 data-i18n="n3T"></h3><div data-i18n="n3"></div></div>
+</div>
+
+<footer class="contact"><span data-i18n="contact"></span>
+  <a href="mailto:benjamingomezalonso@gmail.com">benjamingomezalonso@gmail.com</a></footer>
+</div>
+
+<script>
+// Los CSV se leen de GitHub directo: los commits del bot no vuelven a publicar
+// GitHub Pages, así que la copia servida por la página (respaldo) puede quedar vieja.
+const RAW="https://raw.githubusercontent.com/Benchuga22/benchuga22.github.io/main/inflacion-personal/";
+const REGIONES=["Nacional","GBA","Pampeana","Noreste","Noroeste","Cuyo","Patagonia"];
+// peso de cada región en el IPC nacional (INDEC, Metodología n.º 32, cuadro 6)
+const PESO_REG={GBA:.447,Pampeana:.342,Noreste:.045,Noroeste:.069,Cuyo:.052,Patagonia:.046};
+const ALQ="04.1.1";
+const CATS=[
+  ["01","Alimentos y bebidas","Food and drinks"],
+  [ALQ,"Alquiler","Rent"],
+  ["04.5","Luz, gas y otros combustibles","Electricity, gas and other fuels"],
+  ["04r","Expensas, agua y arreglos","Building fees, water and repairs"],
+  ["07","Transporte y auto","Transport and car"],
+  ["06","Salud y prepaga","Health and insurance"],
+  ["11","Restaurantes y hoteles","Restaurants and hotels"],
+  ["08","Celular e internet","Phone and internet"],
+  ["09","Recreación y cultura","Leisure and culture"],
+  ["10","Educación","Education"],
+  ["03","Ropa y calzado","Clothing and footwear"],
+  ["05","Equipamiento y limpieza del hogar","Household goods and cleaning"],
+  ["02","Alcohol y tabaco","Alcohol and tobacco"],
+  ["12","Cuidado personal y otros","Personal care and other"]
+];
+const COD=CATS.map(c=>c[0]);
+const I18N={
+  es:{title:"Tu inflación personal",subtitle:"La inflación de tu propia canasta, con datos del INDEC",
+    ultimo:"Último dato",canasta:"Tu canasta",total:"Total",usarIndec:"Usar canasta INDEC",vaciar:"Poner todo en cero",
+    ayPct:"¿Cómo repartís tus gastos hoy? Poné un porcentaje aproximado en cada categoría.",
+    ayArs:"¿Cuánto gastás hoy por mes? Poné un monto aproximado en cada categoría.",
+    ariaModo:"Cargar en porcentaje o en pesos",ariaRegion:"Región de los precios",ariaVista:"Medida",ariaRango:"Período",
+    ariaAlq:"Moneda del alquiler",
+    reg:{Nacional:"Todo el país",GBA:"Gran Buenos Aires",Pampeana:"Pampeana",Noreste:"Noreste",Noroeste:"Noroeste",Cuyo:"Cuyo",Patagonia:"Patagonia"},
+    enArs:"En pesos",enUsd:"En dólares",
+    av:t=>`Suma ${t}%. Se ajusta a 100 respetando las proporciones.`,
+    vacio:"Cargá al menos una categoría para ver tu inflación.",
+    vMes:"Mensual",vAcum:"Acumulada",vIa:"Interanual",r12:"12 meses",rTodo:"Desde 2022",
+    kAnio:a=>`En lo que va de ${a}`,k12:"Últimos 12 meses",kTodo:"Desde enero de 2022",
+    ipc:"IPC",tuya:"Tu canasta",ipcL:r=>r==="Nacional"?"IPC nivel general":"IPC "+r,
+    chartAria:(v,r)=>`${v}: tu canasta y el ${r}`,
+    hint:"Pasá el cursor sobre el gráfico para leer mes a mes.",
+    dolar:d=>`<b>Tu alquiler en dólares, visto en pesos.</b> En dólares no cambia, pero tus gastos se miden en pesos, así que sigue al dólar oficial: subió <b>${d.a}</b> en lo que va de ${d.y}, contra ${d.ia} del IPC, y <b>${d.t}</b> desde enero de 2022, contra ${d.it}.`,
+    apT:"Qué empujó tu inflación",
+    apSub:p=>`Aporte de cada categoría a la suba acumulada, ${p}.`,
+    pAnio:a=>`en lo que va de ${a}`,p12:"en los últimos 12 meses",pTodo:"desde enero de 2022",
+    cCat:"Categoría",cPeso:"Peso hoy",cSuba:"Suba",cAporte:"Aporte (p.p.)",
+    abT:"Cómo se calcula",
+    ab:`<p><b>Se toma lo que comprás hoy y se mira cuánto costaba esa misma canasta en cada mes anterior.</b> Lo que cargás
+      es el reparto de tus gastos a los precios del último mes. Cada categoría se lleva hacia atrás con su índice de precios del INDEC,
+      y la variación del costo total es tu inflación. Las cantidades quedan fijas, igual que en el IPC.</p>
+      <p>La página arranca con la canasta del INDEC, actualizada a precios de hoy. Con esos pesos el resultado
+      coincide con el IPC oficial, salvo diferencias de redondeo; a nivel nacional, de hasta una décima por mes.</p>`,
+    n1T:"Alquiler",
+    n1:`<p><b>En pesos</b> usa el índice de alquiler del INDEC, que promedia contratos nuevos y viejos: el tuyo puede moverse distinto según cuándo ajuste.</p>
+      <p><b>En dólares</b> supone un monto fijo en dólares, pasado a pesos al dólar mayorista oficial, promedio de cada mes. Si durante el cepo
+      pagabas al MEP o al blue, tu suba de esos años fue otra.</p>`,
+    n2T:"De dónde salen los datos",
+    n2:`<p>Precios y ponderadores: <a href="https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-5-31">IPC del INDEC</a>. Dólar: <a href="https://www.bcra.gob.ar/">BCRA</a>, Com. "A" 3500.</p>
+      <p>El INDEC no publica alquiler ni luz y gas a nivel país: se promedian las seis regiones con sus pesos oficiales.
+      "Expensas, agua y arreglos" es lo que queda de la división Vivienda al sacar esos dos.</p>`,
+    n3T:"Actualización y privacidad",
+    n3:`<p>Los datos se actualizan solos cuando el INDEC publica el IPC, a mediados de cada mes. Descarga: <a href="data/indices.csv">indices.csv</a> · <a href="data/dolar.csv">dolar.csv</a>.</p>
+      <p>Lo que cargás se guarda solo en tu navegador. No se envía a ningún lado.</p>`,
+    error:"No se pudieron cargar los datos. Probá recargar la página.",contact:"Consultas o feedback:",
+    mes:["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],loc:"es-AR",langBtn:"EN",langAria:"Switch to English"},
+  en:{title:"Your personal inflation",subtitle:"Inflation for your own basket in Argentina, using INDEC data",
+    ultimo:"Latest data",canasta:"Your basket",total:"Total",usarIndec:"Use INDEC's basket",vaciar:"Set all to zero",
+    ayPct:"How do you split your spending today? Enter an approximate percentage for each category.",
+    ayArs:"How much do you spend per month today? Enter an approximate amount in pesos for each category.",
+    ariaModo:"Enter percentages or pesos",ariaRegion:"Price region",ariaVista:"Measure",ariaRango:"Period",
+    ariaAlq:"Rent currency",
+    reg:{Nacional:"Whole country",GBA:"Greater Buenos Aires",Pampeana:"Pampas",Noreste:"Northeast",Noroeste:"Northwest",Cuyo:"Cuyo",Patagonia:"Patagonia"},
+    enArs:"In pesos",enUsd:"In dollars",
+    av:t=>`Adds up to ${t}%. Scaled to 100, keeping proportions.`,
+    vacio:"Fill in at least one category to see your inflation.",
+    vMes:"Monthly",vAcum:"Cumulative",vIa:"Year on year",r12:"12 months",rTodo:"Since 2022",
+    kAnio:a=>`${a} to date`,k12:"Last 12 months",kTodo:"Since January 2022",
+    ipc:"CPI",tuya:"Your basket",ipcL:r=>r==="Nacional"?"Headline CPI":"CPI, "+T.reg[r],
+    chartAria:(v,r)=>`${v}: your basket and ${r}`,
+    hint:"Hover over the chart to read month by month.",
+    dolar:d=>`<b>Your dollar rent, seen in pesos.</b> It stays flat in dollars, but your spending is measured in pesos, so it follows the official exchange rate: up <b>${d.a}</b> in ${d.y} to date, against ${d.ia} for the CPI, and <b>${d.t}</b> since January 2022, against ${d.it}.`,
+    apT:"What drove your inflation",
+    apSub:p=>`Each category's contribution to the cumulative increase, ${p}.`,
+    pAnio:a=>`${a} to date`,p12:"last 12 months",pTodo:"since January 2022",
+    cCat:"Category",cPeso:"Share today",cSuba:"Increase",cAporte:"Contribution (pp)",
+    abT:"How it is calculated",
+    ab:`<p><b>It takes what you buy today and works out what that same basket cost in each earlier month.</b> What you enter
+      is how your spending splits at the latest month's prices. Each category is taken back in time with its INDEC price index,
+      and the change in the total cost is your inflation. Quantities stay fixed, as in the CPI.</p>
+      <p>The page starts with INDEC's basket, updated to today's prices. With those weights the result
+      matches the official CPI, apart from rounding; at national level, within about a tenth of a point per month.</p>`,
+    n1T:"Rent",
+    n1:`<p><b>In pesos</b> uses INDEC's rent index, which averages new and existing contracts: yours may move differently depending on when it adjusts.</p>
+      <p><b>In dollars</b> assumes a fixed dollar amount, converted to pesos at the official wholesale rate, averaged over each month. If you paid at the
+      MEP or blue rate while exchange controls were in place, your increase in those years was different.</p>`,
+    n2T:"Where the data comes from",
+    n2:`<p>Prices and weights: <a href="https://www.indec.gob.ar/indec/web/Nivel4-Tema-3-5-31">CPI from INDEC</a>, Argentina's statistics office. Dollar: <a href="https://www.bcra.gob.ar/">BCRA</a>, the central bank, Com. "A" 3500.</p>
+      <p>INDEC does not publish rent or electricity and gas for the whole country: the six regions are averaged with their official weights.
+      "Building fees, water and repairs" is what remains of the Housing division without those two.</p>`,
+    n3T:"Updates and privacy",
+    n3:`<p>The data updates itself when INDEC releases the CPI, around the middle of each month. Download: <a href="data/indices.csv">indices.csv</a> · <a href="data/dolar.csv">dolar.csv</a>.</p>
+      <p>What you enter is stored only in your browser. It is not sent anywhere.</p>`,
+    error:"The data could not be loaded. Try reloading the page.",contact:"Questions or feedback:",
+    mes:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],loc:"en-US",langBtn:"ES",langAria:"Cambiar a español"}
+};
+let LANG="es",T=I18N.es;
+const $=id=>document.getElementById(id);
+const nf=(v,d=1)=>(Math.abs(v)<.5*10**-d?0:v).toLocaleString(T.loc,{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:"always"});
+const pc=v=>nf(v,Math.abs(v)>=1000?0:1)+"%";
+const sg=(v,dec)=>(v>0?"+":"")+nf(v,dec===1?0:1);
+const nombre=i=>CATS[i][LANG==="en"?2:1];
+
+/* ── datos ─────────────────────────────────────── */
+let PER=[],IDX={},USD=[],POND={};      // IDX[region][codigo] = serie alineada con PER
+// v: lo cargado por categoría, en % o en pesos según modo (el alquiler en dólares se guarda en pesos)
+const S={modo:"pct",region:"Nacional",alq:"ars",v:[],vista:"mes",rango:"anio",propia:false};
+
+async function bajar(url,ms=10000){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(url,{signal:c.signal}); if(!r.ok)throw Error(r.status); return await r.text();}
+  finally{clearTimeout(t);}
+}
+const filas=txt=>txt.trim().split(/\r?\n/).map(l=>l.split(","));
+async function cargarDe(base){
+  const [a,b,c]=(await Promise.all(["indices","dolar","ponderadores"].map(f=>bajar(`${base}data/${f}.csv`)))).map(filas);
+  const cols=a[0].slice(2),idx={},per=[];
+  for(const f of a.slice(1)){
+    const r=idx[f[0]]??=Object.fromEntries(cols.map(k=>[k,[]]));
+    cols.forEach((k,j)=>r[k].push(+f[j+2])); if(f[0]==="Nacional")per.push(+f[1]);
+  }
+  const usd=b.slice(1).map(f=>+f[1]), pond={}, regs=c[0].slice(1);
+  regs.forEach((r,j)=>{const w=pond[r]={}; for(const f of c.slice(1))w[f[0]]=+f[j+1]; w["04r"]=w["04"]-w[ALQ]-w["04.5"];});
+  pond.Nacional=Object.fromEntries(COD.map(k=>[k,regs.reduce((s,r)=>s+pond[r][k]*PESO_REG[r],0)]));
+  const ok=usd.length===per.length&&REGIONES.every(r=>COD.concat("0").every(k=>idx[r]?.[k]?.length===per.length&&idx[r][k].every(x=>x>0))&&COD.every(k=>pond[r][k]>0));
+  if(!ok)throw Error("datos incompletos");
+  PER=per;IDX=idx;USD=usd;POND=pond;
+}
+
+/* ── cálculo ───────────────────────────────────── */
+const ult=()=>PER.length-1;
+const serie=k=>k===ALQ&&S.alq==="usd"?USD:IDX[S.region][k];
+// participación de cada categoría en el gasto a precios del último mes (suma 1)
+function pesos(){const t=S.v.reduce((a,b)=>a+b,0); return t>0?S.v.map(x=>x/t):null;}
+// costo de la canasta en cada mes; el último mes vale 1
+const costo=w=>PER.map((_,t)=>COD.reduce((s,k,i)=>s+(w[i]?w[i]*serie(k)[t]/serie(k)[ult()]:0),0));
+const variacion=(s,a,b)=>(s[b]/s[a]-1)*100;
+// mes base de cada rango: el inmediato anterior al primer mes mostrado
+function base(rango){
+  if(rango==="m12")return ult()-12;
+  const anio=rango==="todo"?2022:Math.floor(PER[ult()]/100);
+  return PER.indexOf((anio-1)*100+12);
+}
+function canastaIndec(){
+  const x=COD.map(k=>POND[S.region][k]*IDX[S.region][k][ult()]),t=x.reduce((a,b)=>a+b,0),r=x.map(v=>Math.round(v/t*1000)/10);
+  r[0]=Math.round((r[0]+100-r.reduce((a,b)=>a+b,0))*10)/10;   // el redondeo cierra en 100
+  return S.modo==="pct"?r:r.map(v=>v*10000);                  // en pesos: sobre un gasto de $1.000.000
+}
+
+/* ── canasta (formulario) ──────────────────────── */
+const enUsd=i=>S.modo==="ars"&&COD[i]===ALQ&&S.alq==="usd";
+// en % la coma y el punto son decimales; en montos, separadores de miles
+function leer(txt){
+  const s=S.modo==="pct"?txt.replace(",",".").replace(/[^\d.]/g,""):txt.replace(/\D/g,"");
+  const n=parseFloat(s); return isFinite(n)?Math.min(n,1e12):0;
+}
+const mostrar=i=>S.modo==="pct"?S.v[i].toLocaleString(T.loc,{maximumFractionDigits:1})
+  :nf(enUsd(i)?S.v[i]/USD[ult()]:S.v[i],0);
+function formulario(){
+  $("rail").classList.toggle("pesos",S.modo==="ars");
+  $("ayuda").textContent=S.modo==="pct"?T.ayPct:T.ayArs;
+  $("region").innerHTML=REGIONES.map(r=>`<option value="${r}"${r===S.region?" selected":""}>${T.reg[r]}</option>`).join("");
+  $("filas").innerHTML=COD.map((k,i)=>`<div class="row"><label for="c${i}">${nombre(i)}</label>
+    <div class="field"><input id="c${i}" data-i="${i}" type="text" inputmode="${S.modo==="pct"?"decimal":"numeric"}" autocomplete="off" value="${mostrar(i)}">
+    <span class="u">${S.modo==="pct"?"%":enUsd(i)?"US$":"$"}</span></div>${k===ALQ?`<div class="rent"><div class="seg" id="alq" role="group" aria-label="${T.ariaAlq}">
+      <button type="button" data-v="ars" aria-pressed="${S.alq==="ars"}">${T.enArs}</button><button type="button" data-v="usd" aria-pressed="${S.alq==="usd"}">${T.enUsd}</button></div></div>`:""}</div>`).join("");
+  marcar("modo",S.modo); totales();
+}
+function totales(){
+  const t=S.v.reduce((a,b)=>a+b,0);
+  $("total").textContent=S.modo==="pct"?nf(t)+"%":"$"+nf(t,0);
+  $("aviso").textContent=S.modo==="pct"&&t>0&&Math.abs(t-100)>=.05?T.av(nf(t)):"";
+}
+const marcar=(id,v)=>document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
+
+/* ── resultados ────────────────────────────────── */
+const mesTxt=t=>{const p=PER[t];return T.mes[p%100-1]+" "+Math.floor(p/100);};
+const anio=()=>Math.floor(PER[ult()]/100);
+function render(){
+  guardar();
+  const w=pesos(); $("vacio").hidden=!!w; $("resultado").hidden=!w; if(!w)return;
+  const c=costo(w),g=IDX[S.region]["0"],u=ult();
+  $("stamp").textContent=mesTxt(u);
+  $("readout").innerHTML=[[mesTxt(u),u-1],[T.kAnio(anio()),base("anio")],[T.k12,base("m12")],[T.kTodo,base("todo")]].map(([l,a])=>{
+    const x=variacion(c,a,u),y=variacion(g,a,u),dec=Math.max(x,y)>=1000?1:10,d=(Math.round(x*dec)-Math.round(y*dec))/dec;   // resta de lo que se ve
+    return `<div class="kpi"><div class="lab">${l}</div><div class="val">${pc(x)}</div>
+      <div class="cmp">${T.ipc} ${pc(y)} · <span class="${d>=.05?"neg":d<=-.05?"pos":""}">${sg(d,dec)} p.p.</span></div></div>`;}).join("");
+  $("rAnio").textContent=anio(); marcar("vista",S.vista); marcar("rango",S.rango);
+  dibujar(c,g); aportes(w,c);
+  const usd=S.alq==="usd"&&w[COD.indexOf(ALQ)]>0, a=base("anio"),b=base("todo"); $("dolar").hidden=!usd;
+  if(usd)$("dolar").innerHTML=T.dolar({y:anio(),a:pc(variacion(USD,a,u)),ia:pc(variacion(g,a,u)),t:pc(variacion(USD,b,u)),it:pc(variacion(g,b,u))});
+}
+
+function aportes(w,c){
+  const u=ult(),b=base(S.rango);
+  $("apSub").textContent=T.apSub(S.rango==="anio"?T.pAnio(anio()):S.rango==="m12"?T.p12:T.pTodo);
+  // aporte = cuánto se encareció la categoría, en relación con el costo total del mes base
+  const f=COD.map((k,i)=>{const s=serie(k); return {i,w:w[i]*100,suba:variacion(s,b,u),ap:w[i]*(1-s[b]/s[u])/c[b]*100};})
+    .filter(r=>r.w>0).sort((x,y)=>y.ap-x.ap);
+  const mx=Math.max(...f.map(r=>Math.abs(r.ap)),1e-9);
+  $("apBody").innerHTML=f.map(r=>`<tr><td>${nombre(r.i)}</td><td>${nf(r.w)}%</td><td>${pc(r.suba)}</td><td>${nf(r.ap)}</td>
+    <td class="barra"><i class="${r.ap<0?"neg":""}" style="width:${(Math.abs(r.ap)/mx*100).toFixed(1)}%"></i></td></tr>`).join("");
+  const tot=variacion(c,b,u);
+  $("apFoot").innerHTML=`<tr><td>${T.total}</td><td>${nf(100)}%</td><td>${pc(tot)}</td><td>${nf(tot)}</td><td class="barra"></td></tr>`;
+}
+
+function dibujar(c,g){
+  const svg=$("chart"); svg.replaceChildren();
+  const E=(n,a,txt)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",n);
+    for(const k in a)e.setAttribute(k,a[k]); if(txt!=null)e.textContent=txt; svg.appendChild(e); return e;};
+  const u=ult(),b=base(S.rango),ts=[]; for(let t=b+1;t<=u;t++)ts.push(t);
+  const val=(s,t)=>variacion(s,S.vista==="mes"?t-1:S.vista==="acum"?b:t-12,t);
+  const A=ts.map(t=>val(c,t)),B=ts.map(t=>val(g,t)),barras=S.vista==="mes",n=ts.length;
+  const W=svg.clientWidth||820,H=Math.max(270,Math.min(400,W*.44)),M={t:24,r:12,b:30,l:50};
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.setAttribute("height",H);
+  svg.setAttribute("aria-label",T.chartAria({mes:T.vMes,acum:T.vAcum,ia:T.vIa}[S.vista],T.ipcL(S.region)));
+  let hi=Math.max(...A,...B,.1),lo=Math.min(...A,...B,0);
+  const bruto=(hi-lo)/5,mag=10**Math.floor(Math.log10(bruto)),paso=[1,2,5,10].map(k=>k*mag).find(p=>p>=bruto);
+  hi=Math.ceil(hi/paso-1e-9)*paso; lo=Math.floor(lo/paso+1e-9)*paso;
+  const an=(W-M.l-M.r)/n,X=i=>M.l+an*(i+.5),Y=v=>H-M.b-(v-lo)/(hi-lo)*(H-M.t-M.b);
+  for(let v=lo;v<=hi+paso/2;v+=paso){
+    E("line",{x1:M.l,x2:W-M.r,y1:Y(v),y2:Y(v),stroke:Math.abs(v)<paso/2?"var(--rule)":"var(--rule-soft)"});
+    E("text",{x:M.l-8,y:Y(v)+4,"text-anchor":"end","font-size":11.5,fill:"var(--ink2)"},nf(v,paso<1?1:0)+"%");
+  }
+  const cada=[1,2,3,6,12].find(p=>n/p<=(W<600?6:12))||12;
+  ts.forEach((t,i)=>{const m=PER[t]%100;
+    if((m-1)%cada===0)E("text",{x:X(i),y:H-M.b+18,"text-anchor":"middle","font-size":11.5,fill:"var(--ink2)"},
+      T.mes[m-1]+" "+String(PER[t]).slice(2,4));});
+  const rects=[],linea=(v,col,g)=>E("path",{d:v.map((x,i)=>(i?"L":"M")+X(i).toFixed(1)+","+Y(x).toFixed(1)).join(""),
+    fill:"none",stroke:col,"stroke-width":g,"stroke-linejoin":"round"});
+  if(barras){
+    const bw=Math.min(an*.68,46);
+    A.forEach((v,i)=>rects.push(E("rect",{x:X(i)-bw/2,width:bw,y:Math.min(Y(v),Y(0)),height:Math.max(Math.abs(Y(v)-Y(0)),1),fill:"var(--serie)"})));
+    linea(B,"var(--ref)",2);
+    if(n<=12)B.forEach((v,i)=>E("circle",{cx:X(i),cy:Y(v),r:3.5,fill:"var(--ref)",stroke:"var(--panel)","stroke-width":1.5}));
+    if(n<=12)A.forEach((v,i)=>E("text",{x:X(i),y:Math.min(Y(Math.max(v,0)),Y(B[i]))-9,"text-anchor":"middle","font-size":W<600?11:12.5,
+      "font-weight":600,fill:"var(--ink)",stroke:"var(--panel)","stroke-width":3,"paint-order":"stroke"},nf(v)));
+  }else{linea(B,"var(--ref)",2);linea(A,"var(--serie)",2.6);}
+  $("legend").innerHTML=`<span><i class="swatch${barras?" bar":""}" style="${barras?"background":"border-top-color"}:var(--serie)"></i>${T.tuya}</span>
+    <span><i class="swatch" style="border-top-color:var(--ref)"></i>${T.ipcL(S.region)}</span>`;
+
+  const hb=$("hover"),cur=E("line",{y1:M.t,y2:H-M.b,stroke:"var(--ink2)",visibility:"hidden"});
+  hb.textContent=T.hint;
+  const limpiar=()=>{cur.setAttribute("visibility","hidden");rects.forEach(r=>r.removeAttribute("opacity"));hb.textContent=T.hint;};
+  svg.onpointermove=ev=>{
+    const i=Math.max(0,Math.min(n-1,Math.floor((ev.clientX-svg.getBoundingClientRect().left-M.l)/an)));
+    if(barras)rects.forEach((r,j)=>r.setAttribute("opacity",j===i?1:.45));
+    else{cur.setAttribute("x1",X(i));cur.setAttribute("x2",X(i));cur.setAttribute("visibility","visible");}
+    hb.innerHTML=`<b>${mesTxt(ts[i])}</b><span>${T.tuya} <b>${pc(A[i])}</b></span><span>${T.ipcL(S.region)} <b>${pc(B[i])}</b></span>`;
+  };
+  svg.onpointerleave=limpiar;
+}
+
+/* ── estado guardado en el navegador ───────────── */
+const CLAVE="inflacion-personal";
+function guardar(){try{localStorage.setItem(CLAVE,JSON.stringify(S));}catch(e){}}
+function recuperar(){
+  try{
+    const g=JSON.parse(localStorage.getItem(CLAVE))||{}, op={modo:["pct","ars"],region:REGIONES,alq:["ars","usd"],vista:["mes","acum","ia"],rango:["anio","m12","todo"]};
+    for(const k in op)if(op[k].includes(g[k]))S[k]=g[k];
+    if(g.propia&&Array.isArray(g.v)&&g.v.length===COD.length&&g.v.every(x=>isFinite(x)&&x>=0)){S.v=g.v.map(Number);S.propia=true;}
+  }catch(e){}
+  if(!S.propia)S.v=canastaIndec();
+}
+
+let listo=false;
+function idioma(l){
+  LANG=l;T=I18N[l];document.documentElement.lang=l==="en"?"en":"es-AR";document.title=T.title;
+  document.querySelectorAll("[data-i18n]").forEach(e=>e.innerHTML=T[e.dataset.i18n]);
+  document.querySelectorAll("[data-i18n-aria]").forEach(e=>e.setAttribute("aria-label",T[e.dataset.i18nAria]));
+  $("langBtn").textContent=T.langBtn;$("langBtn").setAttribute("aria-label",T.langAria);
+  if(listo){formulario();render();}
+}
+$("langBtn").onclick=()=>idioma(LANG==="es"?"en":"es");
+idioma("es");
+
+(async()=>{
+  try{try{await cargarDe(RAW);}catch(e){await cargarDe("");}}
+  catch(e){$("app").innerHTML=`<p class="error" style="grid-column:1/-1" data-i18n="error">${T.error}</p>`;return;}
+  recuperar(); listo=true;
+  const todo=()=>{formulario();render();};
+  $("filas").oninput=e=>{const i=+e.target.dataset.i,x=leer(e.target.value);
+    S.v[i]=enUsd(i)?x*USD[ult()]:x; S.propia=true; totales(); render();};
+  $("filas").onchange=e=>{const i=+e.target.dataset.i; e.target.value=mostrar(i);};
+  $("filas").addEventListener("focusin",e=>{if(e.target.matches("input"))e.target.select();});
+  $("filas").onclick=e=>{const b=e.target.closest("#alq button"); if(!b)return;
+    S.alq=b.dataset.v; todo(); document.querySelector(`#alq [data-v=${S.alq}]`).focus();};
+  $("modo").onclick=e=>{const m=e.target.dataset.v; if(!m||m===S.modo)return;
+    const t=S.v.reduce((a,b)=>a+b,0);
+    // de % a pesos se parte de un gasto de $1.000.000; de pesos a % se redondea a un decimal
+    if(t>0)S.v=S.v.map(x=>m==="pct"?Math.round(x/t*1000)/10:Math.round(x/t*1e6));
+    S.modo=m; todo();};
+  $("region").onchange=e=>{S.region=e.target.value; if(!S.propia)S.v=canastaIndec(); todo();};
+  $("btnIndec").onclick=()=>{S.propia=false;S.alq="ars";S.v=canastaIndec();todo();};
+  $("btnCero").onclick=()=>{S.propia=true;S.v=COD.map(()=>0);todo();$("c0").focus();};
+  for(const id of["vista","rango"])$(id).onclick=e=>{if(e.target.dataset.v){S[id]=e.target.dataset.v;render();}};
+  let an=0; new ResizeObserver(()=>{const x=$("chart").clientWidth;if(x&&x!==an){an=x;render();}}).observe($("chart"));
+  todo();
+})();
+</script>
+</body>
+</html>

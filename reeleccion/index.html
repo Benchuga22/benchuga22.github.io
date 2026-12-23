@@ -124,6 +124,13 @@ figure{margin:6px 0 0}
 .sup output{text-align:right;font-weight:600}
 .sup button{padding:4px 0;color:var(--serie);font-size:12.5px;font-weight:600}
 .inv p b{color:var(--ink);font-weight:600}
+.tab{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11.5px;font-weight:500;color:var(--ink2);text-align:right;vertical-align:bottom;padding:5px 0 5px 10px;border-bottom:1px solid var(--rule);font-stretch:90%}
+td{padding:5px 0 5px 10px;border-bottom:1px solid var(--rule-soft);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0}td:first-child{font-weight:600}
+tr.debil td{color:var(--ink3)}tr.debil .pos,tr.debil .neg{color:inherit}
+@media (min-width:900px){.sup.tablas{grid-template-columns:1fr 1fr}}
 .fwd{font-size:27px;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:2px 0 6px}
 </style>
 </head>
@@ -172,6 +179,11 @@ figure{margin:6px 0 0}
   <div><h3 data-i18n="invM"></h3><div id="invm"></div></div>
 </section>
 
+<section class="sup tablas" id="tablas">
+  <div><h3 data-i18n="tB"></h3><p data-i18n="tBp"></p><div class="tab"><table id="tb"></table></div></div>
+  <div><h3 data-i18n="tA"></h3><p data-i18n="tAp"></p><div class="tab"><table id="ta"></table></div></div>
+</section>
+
 <div class="notes">
   <div><h3 data-i18n="n1T"></h3><p data-i18n="n1"></p></div>
   <div><h3 data-i18n="n2T"></h3><p data-i18n="n2"></p></div>
@@ -207,9 +219,13 @@ const I18N={
     invp:(p,d)=>`Es la cuenta al revés: se toma el <b>${p}</b> de Polymarket al cierre del ${d} y se despeja qué escenario tendría que esperar cada activo. Una brecha no es por sí sola un arbitraje: puede venir de los supuestos, y los activos también subirían si gana otro candidato promercado.`,
     invP:(g,x)=>`Si gana vale <b>${g}</b>, si pierde descuenta <b>${x}</b>.`,invG:(p,x)=>`Si pierde vale <b>${p}</b>, si gana descuenta <b>${x}</b>.`,
     imposible:"un valor imposible",rp:(a,b)=>`${a} pb (US$ ${b})`,
+    tB:"Bonos: precio que cierra la brecha",tA:"Acciones: precio que cierra la brecha",
+    tBp:"Lo que valdría cada bono si el mercado le diera a la reelección la probabilidad de Polymarket, con los supuestos de riesgo país de arriba. Los Bonares (AL y AE) casi siempre parecen baratos por ser ley argentina. Por eso importa la última columna: cuánto cambió ese descuento, medido contra el GD35, respecto de su promedio desde mayo. En los que vencen en 2029 y 2030 la cuenta es menos confiable, porque una reestructuración los golpearía más que lo que muestra el riesgo país.",
+    tAp:"Es una estimación más débil que la de los bonos. Se calcula cuánto valdría el Merval con la probabilidad de Polymarket y qué precio le toca a cada acción según su relación con el índice en las últimas 120 ruedas. En gris, las acciones que casi no siguen al Merval. Un delta alto también puede deberse a problemas propios de la empresa.",
+    cB:["Bono","Precio, US$","Cierra la brecha","Delta","Contra lo habitual"],cA:["Acción","Precio, $","Cierra la brecha","Delta","Sigue al Merval"],
     n1T:"Cómo leerlo",n1:`No es un pronóstico. Bonos y Merval sólo dan una probabilidad si se supone cuánto valdrían en cada resultado, y otros supuestos dan otro número. Además incluyen una prima por riesgo y se mueven por factores ajenos a la elección, como las tasas de EE. UU. o Brasil. Por eso los tres indicadores no se promedian.`,
     n2T:"De dónde salen los datos",n2:`<a href="https://polymarket.com/event/argentina-presidential-election-winner">Polymarket</a>, incluido un eventual balotaje. Bonos y acciones: <a href="https://data912.com">data912</a>. Riesgo país y dólar CCL: <a href="https://argentinadatos.com">ArgentinaDatos</a>. Los escenarios iniciales son los que <a href="https://www.cronista.com/finanzas-mercados/apuesta-millonaria-de-wall-street-por-la-reeleccion-de-milei-estas-acciones-podrian-ganar-hasta-83/">usó Citi en diciembre de 2026</a>.`,
-    n3T:"Sobre el Merval",n3:`Se estima con una canasta de 21 acciones y pesos fijos aproximados, dividida por el dólar CCL. Contra 23 cierres del índice de septiembre y octubre de 2026, la diferencia máxima fue de 0,7%. Datos: <a href="data/diario.csv">diario.csv</a> · <a href="data/bonares.csv">bonares.csv</a>.`,
+    n3T:"Sobre el Merval",n3:`Se estima con una canasta de 21 acciones y pesos fijos aproximados, dividida por el dólar CCL. Contra 23 cierres del índice de septiembre y octubre de 2026, la diferencia máxima fue de 0,7%. Datos: <a href="data/diario.csv">diario.csv</a> · <a href="data/bonares.csv">bonares.csv</a> · <a href="data/bonos.csv">bonos.csv</a> · <a href="data/acciones.csv">acciones.csv</a>.`,
     contact:"Consultas o feedback:",mes:["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],loc:"es-AR",langBtn:"EN",langAria:"Switch to English"},
   en:{title:"Milei's re-election: what markets are pricing in",ultimo:"Last close",periodo:"Period",todo:"All",m3:"3 months",m1:"1 month",
     chartAria:"Probability of re-election according to Polymarket, bonds and the Merval",
@@ -227,12 +243,16 @@ const I18N={
     invp:(p,d)=>`The same math in reverse: take Polymarket's <b>${p}</b> at the ${d} close and solve for the scenario each asset would have to expect. A gap is not an arbitrage by itself: it can come from the assumptions, and these assets would also rise if another pro-market candidate won.`,
     invP:(g,x)=>`If a win is worth <b>${g}</b>, a loss is priced at <b>${x}</b>.`,invG:(p,x)=>`If a loss is worth <b>${p}</b>, a win is priced at <b>${x}</b>.`,
     imposible:"an impossible value",rp:(a,b)=>`${a} bp (US$ ${b})`,
+    tB:"Bonds: price that closes the gap",tA:"Stocks: price that closes the gap",
+    tBp:"What each bond would be worth if the market gave re-election Polymarket's probability, under the country risk assumptions above. Bonares (AL and AE) almost always look cheap because they are under Argentine law. That is why the last column matters: how much that discount, measured against GD35, has moved from its average since May. For the ones maturing in 2029 and 2030 the math is less reliable, because a restructuring would hit them harder than country risk shows.",
+    tAp:"This is a weaker estimate than the one for bonds. It takes what the Merval would be worth at Polymarket's probability, and the price each stock would have given its relationship with the index over the last 120 sessions. In gray, stocks that barely follow the Merval. A large delta can also reflect problems of the company itself.",
+    cB:["Bond","Price, US$","Closes the gap","Delta","Versus its usual"],cA:["Stock","Price, ARS","Closes the gap","Delta","Follows the Merval"],
     n1T:"How to read it",n1:`This is not a forecast. Bonds and the Merval only give a probability once you assume what they would be worth under each outcome, and other assumptions give another number. They also carry a risk premium and move for reasons unrelated to the election, such as US rates or Brazil. That is why the three indicators are not averaged.`,
     n2T:"Where the data comes from",n2:`<a href="https://polymarket.com/event/argentina-presidential-election-winner">Polymarket</a>, including a possible runoff. Bonds and stocks: <a href="https://data912.com">data912</a>. Country risk and the CCL dollar: <a href="https://argentinadatos.com">ArgentinaDatos</a>. The initial scenarios are the ones <a href="https://www.cronista.com/finanzas-mercados/apuesta-millonaria-de-wall-street-por-la-reeleccion-de-milei-estas-acciones-podrian-ganar-hasta-83/">Citi used in December 2026</a>.`,
-    n3T:"About the Merval",n3:`Estimated with a basket of 21 stocks and approximate fixed weights, divided by the CCL dollar. Against 23 index closes from September and October 2026, the largest difference was 0.7%. Data: <a href="data/diario.csv">diario.csv</a> · <a href="data/bonares.csv">bonares.csv</a>.`,
+    n3T:"About the Merval",n3:`Estimated with a basket of 21 stocks and approximate fixed weights, divided by the CCL dollar. Against 23 index closes from September and October 2026, the largest difference was 0.7%. Data: <a href="data/diario.csv">diario.csv</a> · <a href="data/bonares.csv">bonares.csv</a> · <a href="data/bonos.csv">bonos.csv</a> · <a href="data/acciones.csv">acciones.csv</a>.`,
     contact:"Questions or feedback:",mes:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],loc:"en-US",langBtn:"ES",langAria:"Cambiar a español"}
 };
-let LANG="es",T=I18N.es,datos=[],bonares=[],vivo=null;
+let LANG="es",T=I18N.es,datos=[],bonares=[],bonos=null,acciones=null,vivo=null;
 const $=id=>document.getElementById(id);
 const nf=(v,d=0)=>v.toLocaleString(T.loc,{minimumFractionDigits:d,maximumFractionDigits:d});
 const pc=v=>nf(v*100)+"%";
@@ -277,6 +297,37 @@ function forward([t,p27,p28]){
   return ((1+y2)**b/(1+y1)**a)**(1/(b-a))-1;
 }
 
+// Los demás bonos en dólares, por cada 100 nominales originales. am: primera cuota (año, mes), cantidad y tamaño
+const cuotas=(y,m,n,v)=>Array.from({length:n},(_,i)=>[Date.UTC(y,m+6*i,9),v]);
+const jul=y=>Date.UTC(y,6,9);
+const TERMINOS={
+  29:{am:cuotas(2025,0,10,10),c:()=>1},
+  30:{am:[[jul(2024),4],...cuotas(2025,0,12,8)],c:t=>t<=jul(2027)?.75:1.75},
+  35:{am:cuotas(2031,0,10,10),c:t=>t<=jul(2027)?4.125:t<=jul(2028)?4.75:5},
+  38:{am:cuotas(2027,6,22,100/22),c:()=>5},
+  41:{am:cuotas(2028,0,28,100/28),c:t=>t<=jul(2029)?3.5:4.875},
+  46:{am:cuotas(2025,0,44,100/44),c:t=>t<=jul(2027)?4.125:t<=jul(2028)?4.375:5}};
+const FLUJOS=Object.fromEntries(Object.entries(TERMINOS).map(([k,{am,c}])=>{
+  const f=[],fin=am[am.length-1][0],A=new Map(am);let resta=100;
+  for(let i=0;;i++){const t=Date.UTC(2024,6+6*i,9);if(t>fin)break;const a=A.get(t)||0;f.push([t,resta*c(t)/200+a]);resta-=a;}
+  return[k,f];}));
+const vp=(k,t,y)=>FLUJOS[k].reduce((s,[d,c])=>d>t?s+c/(1+y/2)**(2*(d-t)/ANIO):s,0);
+// Precio que cierra la brecha: Polymarket pesa los dos escenarios
+function justoBono(k,r){const b=r.base??=tasaBase(r);return r[1]*vp(k,r[0],b+S.bg/1e4)+(1-r[1])*vp(k,r[0],b+S.bp/1e4);}
+function tablaBonos(){
+  const n=datos.length,dl=bonos.col.map((t,j)=>datos.map((r,i)=>justoBono(t.slice(2),r)/bonos.f[i][j+1]-1)),ref=dl[bonos.col.indexOf("GD35")];
+  return bonos.col.map((t,j)=>{const x=dl[j].map((v,i)=>v-ref[i]),p=bonos.f[n-1][j+1];
+    return{t,p,j:p*(1+dl[j][n-1]),d:dl[j][n-1],h:x[n-1]-x.reduce((a,b)=>a+b)/n};}).sort((a,b)=>b.d-a.d);
+}
+function tablaAcciones(){
+  const n=datos.length,V=Math.min(120,n),u=datos[n-1],D=datos.slice(-V),A=acciones.f.slice(-V);
+  const x=D.map(r=>Math.log(r[4])),mx=x.reduce((a,b)=>a+b)/V,vx=x.reduce((s,a)=>s+(a-mx)**2,0);
+  const meta=Math.log(u[1]*S.mg+(1-u[1])*S.mp),ccl=A[V-1][1];
+  return acciones.col.slice(1).map((t,j)=>{
+    const y=A.map(r=>Math.log(r[j+2]/r[1])),my=y.reduce((a,b)=>a+b)/V,cv=y.reduce((s,a,i)=>s+(a-my)*(x[i]-mx),0),vy=y.reduce((s,a)=>s+(a-my)**2,0);
+    const p=A[V-1][j+2],q=Math.exp(my+cv/vx*(meta-mx))*ccl;return{t,p,j:q,d:q/p-1,r2:cv*cv/vx/vy};}).sort((a,b)=>b.d-a.d);
+}
+
 /* ── datos ────────────────────────────────────── */
 async function bajar(url,ms=10000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
   try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw Error(r.status);return await r.text();}finally{clearTimeout(t);}}
@@ -284,6 +335,13 @@ async function csv(path){
   let txt;try{txt=await bajar(RAW+path);}catch(e){txt=await bajar(path);}
   const f=txt.trim().split(/\r?\n/).slice(1).map(l=>{const p=l.split(",");return[Date.parse(p[0]+"T00:00:00Z"),...p.slice(1).map(Number)];}).filter(r=>r.every(isFinite));
   if(!f.length)throw Error("vacío");return f.sort((a,b)=>a[0]-b[0]);
+}
+async function matriz(path){
+  let txt;try{txt=await bajar(RAW+path);}catch(e){txt=await bajar(path);}
+  const[c,...f]=txt.trim().split(/\r?\n/).map(l=>l.split(","));
+  const m=new Map(f.map(r=>[Date.parse(r[0]+"T00:00:00Z"),r]));
+  // una fila por cada día de diario.csv; si falta alguna, la tabla no se muestra
+  return{col:c.slice(1),f:datos.map(r=>{const x=m.get(r[0]);if(!x||x.slice(1).some(v=>!(+v>0)))throw Error("faltan datos");return[r[0],...x.slice(1).map(Number)];})};
 }
 async function traerVivo(){
   try{const m=JSON.parse(await bajar(POLY))[0],v=Number(JSON.parse(m.outcomePrices)[0]);if(!m.closed&&v>0&&v<1)return v;}catch(e){}return null;
@@ -309,6 +367,12 @@ function lectura(){
   for(const i of["bg","bp","mg","mp"]){$(i).value=S[i];$(i+"o").textContent=i[0]==="b"?nf(S[i])+T.pb:"US$ "+nf(S[i]);}
   const b=bonares[bonares.length-1],f=b&&forward(b);
   if(f!=null){$("fwd").textContent=nf(f*100,1)+"%";$("fwdp").textContent=T.fwdp(fecha(b[0]),"US$ "+nf(b[1],2),"US$ "+nf(b[2],2));}
+}
+function tablas(){
+  const sg=v=>`<span class="${v>0?"pos":"neg"}">${v>0?"+":""}${nf(v*100,1)}%</span>`,cab=c=>`<thead><tr>${c.map(x=>`<th scope="col">${x}</th>`).join("")}</tr></thead>`;
+  $("tb").closest("div.tab").parentElement.hidden=!bonos;$("ta").closest("div.tab").parentElement.hidden=!acciones;$("tablas").hidden=!bonos&&!acciones;
+  if(bonos)$("tb").innerHTML=cab(T.cB)+`<tbody>${tablaBonos().map(r=>`<tr><td>${r.t}</td><td>${nf(r.p,2)}</td><td>${nf(r.j,2)}</td><td>${sg(r.d)}</td><td>${(r.h>0?"+":"")+nf(r.h*100,1)+T.pp}</td></tr>`).join("")}</tbody>`;
+  if(acciones)$("ta").innerHTML=cab(T.cA)+`<tbody>${tablaAcciones().map(r=>`<tr class="${r.r2<.5?"debil":""}"><td>${r.t}</td><td>${nf(r.p,r.p<1000?2:0)}</td><td>${nf(r.j,r.p<1000?2:0)}</td><td>${sg(r.d)}</td><td>${pc(r.r2)}</td></tr>`).join("")}</tbody>`;
 }
 function dibujar(){
   const svg=$("chart");svg.replaceChildren();
@@ -352,7 +416,7 @@ function dibujar(){
   document.querySelectorAll("#rangos button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.m===S.meses));
   document.querySelectorAll("#vistas button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.vista));
 }
-const render=()=>{lectura();dibujar();};
+const render=()=>{lectura();tablas();dibujar();};
 let listo=false;
 function applyLang(lang){
   LANG=lang;T=I18N[lang];document.documentElement.lang=lang==="en"?"en":"es-AR";document.title=T.title;
@@ -366,6 +430,7 @@ applyLang("es");
 (async()=>{
   try{[datos,bonares]=await Promise.all([csv("data/diario.csv"),csv("data/bonares.csv").catch(()=>[])]);}
   catch(e){document.querySelector(".main").innerHTML=`<p class="error" data-i18n="error">${T.error}</p>`;return;}
+  [bonos,acciones]=await Promise.all([matriz("data/bonos.csv").catch(()=>null),matriz("data/acciones.csv").catch(()=>null)]);
   document.querySelectorAll("#rangos button").forEach(b=>b.onclick=()=>{S.meses=+b.dataset.m;dibujar();});
   document.querySelectorAll("#vistas button").forEach(b=>b.onclick=()=>{S.vista=b.dataset.v;dibujar();});
   for(const i of["bg","bp","mg","mp"])$(i).oninput=e=>{S[i]=+e.target.value;render();};

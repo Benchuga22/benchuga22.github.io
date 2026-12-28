@@ -195,8 +195,12 @@ def actualizar_bonares() -> None:
         return
     vivo = {f["symbol"]: f for f in traer(f"{DATA912}/live/arg_bonds")}
     a, b = vivo["AO27D"], vivo["AO28D"]
-    if not (a["c"] > 0 and b["c"] > 0 and a["v"] > 0 and b["v"] > 0):
-        raise RuntimeError("El AO27 o el AO28 no tienen operaciones hoy.")
+    operaron = [x["c"] > 0 and x["v"] > 0 for x in (a, b)]
+    if not any(operaron):  # feriado: la fuente devuelve los dos bonos en cero
+        print("::notice::El AO27 y el AO28 no operaron hoy (¿feriado?), no se guarda bonares.csv.")
+        return
+    if not all(operaron):
+        raise RuntimeError("Sólo operó uno de los dos bonos, AO27 o AO28.")
     ruta, fecha = DATA / "bonares.csv", hoy.strftime("%Y-%m-%d")
     df = pd.read_csv(ruta, index_col="fecha")
     previo = df[df.index < fecha]

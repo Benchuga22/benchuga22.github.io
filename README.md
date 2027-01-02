@@ -9,6 +9,7 @@ La página principal es un único `index.html` estático, en español e inglés,
 - Las barras de precios leen los CSV de `inflacion-personal/data/`, que se actualizan solos. Si no cargan, usa los valores de la constante `ipc`.
 - Las barras de la reelección leen `reeleccion/data/diario.csv` y usan los escenarios iniciales de esa página. Si se cambian allá, hay que cambiarlos también en `index.html`.
 - Las secciones y los proyectos se abren desde los menús o con un enlace directo, por ejemplo `/#cv` o `/#inflacion`.
+- `golf/`: capturas de la app de golf en modo demo, con jugadores inventados. El repo y la app son privados, así que la página no los enlaza.
 - `cv/`: el CV en PDF, en español e inglés, sin teléfono.
 
 ## Inflación personal
